@@ -5,3 +5,4 @@ server/data/
 server/public/
 *.log
 .env
+.claude/skills/*/screenshots/
