@@ -32,8 +32,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test with coverage
+      - name: Test server with coverage
         run: npm run test:coverage --workspace server
+
+      - name: Test client
+        run: npm run test --workspace client
 
       - name: Build
         run: npm run build

@@ -24,3 +24,15 @@ export class ValidationError extends AppError {
     this.details = details;
   }
 }
+
+export class UnauthorizedError extends AppError {
+  constructor(message = "No autenticado") {
+    super(message, 401);
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string) {
+    super(message, 409);
+  }
+}

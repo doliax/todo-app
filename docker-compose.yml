@@ -8,6 +8,11 @@ services:
       NODE_ENV: production
       PORT: 3000
       LOG_LEVEL: info
+      # Same-origin deployment (client + API served from one container), so a
+      # concrete origin rather than "*" satisfies the production CORS guard
+      # in server/src/config/env.ts without actually restricting anything.
+      CORS_ORIGIN: http://localhost:3000
+      COOKIE_SECRET: ${COOKIE_SECRET:?Define COOKIE_SECRET (mínimo 16 caracteres) en tu entorno o en un archivo .env antes de levantar el contenedor}
     volumes:
       - todo-data:/app/server/data
     restart: unless-stopped

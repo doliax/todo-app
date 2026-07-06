@@ -6,9 +6,210 @@ info:
 servers:
   - url: /api
 paths:
+  /auth/register:
+    post:
+      summary: Registrar un usuario nuevo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+                displayName:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+      responses:
+        "201":
+          description: Usuario creado, sesión iniciada (cookie httpOnly `sid`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Datos inválidos
+        "409":
+          description: Ya existe una cuenta con ese email
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Sesión iniciada (cookie httpOnly `sid`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Credenciales inválidas
+  /auth/logout:
+    post:
+      summary: Cerrar sesión
+      responses:
+        "204":
+          description: Sesión cerrada
+  /auth/me:
+    get:
+      summary: Obtener el usuario autenticado
+      responses:
+        "200":
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: No autenticado
+  /projects:
+    get:
+      summary: Listar los proyectos del usuario autenticado
+      responses:
+        "200":
+          description: Lista de proyectos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        "401":
+          description: No autenticado
+    post:
+      summary: Crear un proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                color:
+                  type: string
+                  maxLength: 20
+      responses:
+        "201":
+          description: Proyecto creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Datos inválidos
+        "401":
+          description: No autenticado
+  /projects/{id}:
+    get:
+      summary: Obtener un proyecto propio
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Proyecto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Proyecto no encontrado
+    patch:
+      summary: Actualizar un proyecto propio
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                color:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Proyecto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Proyecto no encontrado
+    delete:
+      summary: Eliminar un proyecto propio
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "204":
+          description: Proyecto eliminado
+        "404":
+          description: Proyecto no encontrado
   /tasks:
     get:
-      summary: Listar todas las tareas
+      summary: Listar las tareas de un proyecto propio, con filtros y orden
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: q
+          in: query
+          description: Búsqueda de texto libre en el título
+          schema:
+            type: string
+        - name: completed
+          in: query
+          schema:
+            type: string
+            enum: ["true", "false"]
+        - name: priority
+          in: query
+          schema:
+            $ref: "#/components/schemas/Priority"
+        - name: tag
+          in: query
+          description: Nombre exacto de una etiqueta propia
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, dueDate, priority, title]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
       responses:
         "200":
           description: Lista de tareas
@@ -18,20 +219,37 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Task"
+        "401":
+          description: No autenticado
+        "404":
+          description: Proyecto no encontrado
     post:
-      summary: Crear una tarea
+      summary: Crear una tarea en un proyecto propio
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [title]
+              required: [projectId, title]
               properties:
+                projectId:
+                  type: integer
                 title:
                   type: string
                   minLength: 1
                   maxLength: 200
+                priority:
+                  $ref: "#/components/schemas/Priority"
+                dueDate:
+                  type: string
+                  format: date
+                  nullable: true
+                tagNames:
+                  type: array
+                  items:
+                    type: string
+                  maxItems: 20
       responses:
         "201":
           description: Tarea creada
@@ -41,6 +259,8 @@ paths:
                 $ref: "#/components/schemas/Task"
         "400":
           description: Datos inválidos
+        "404":
+          description: Proyecto no encontrado
   /tasks/{id}:
     patch:
       summary: Actualizar una tarea
@@ -57,6 +277,17 @@ paths:
                   type: string
                 completed:
                   type: boolean
+                priority:
+                  $ref: "#/components/schemas/Priority"
+                dueDate:
+                  type: string
+                  format: date
+                  nullable: true
+                tagNames:
+                  type: array
+                  items:
+                    type: string
+                  maxItems: 20
       responses:
         "200":
           description: Tarea actualizada
@@ -75,6 +306,141 @@ paths:
           description: Tarea eliminada
         "404":
           description: Tarea no encontrada
+  /tasks/{taskId}/subtasks:
+    get:
+      summary: Listar las subtareas de una tarea propia
+      parameters:
+        - $ref: "#/components/parameters/TaskIdParent"
+      responses:
+        "200":
+          description: Lista de subtareas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subtask"
+        "404":
+          description: Tarea no encontrada
+    post:
+      summary: Crear una subtarea
+      parameters:
+        - $ref: "#/components/parameters/TaskIdParent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+      responses:
+        "201":
+          description: Subtarea creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subtask"
+        "400":
+          description: Datos inválidos
+        "404":
+          description: Tarea no encontrada
+  /tasks/{taskId}/subtasks/{id}:
+    patch:
+      summary: Actualizar una subtarea
+      parameters:
+        - $ref: "#/components/parameters/TaskIdParent"
+        - $ref: "#/components/parameters/SubtaskId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                completed:
+                  type: boolean
+      responses:
+        "200":
+          description: Subtarea actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subtask"
+        "404":
+          description: Subtarea no encontrada
+    delete:
+      summary: Eliminar una subtarea
+      parameters:
+        - $ref: "#/components/parameters/TaskIdParent"
+        - $ref: "#/components/parameters/SubtaskId"
+      responses:
+        "204":
+          description: Subtarea eliminada
+        "404":
+          description: Subtarea no encontrada
+  /tags:
+    get:
+      summary: Listar las etiquetas del usuario autenticado
+      responses:
+        "200":
+          description: Lista de etiquetas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+        "401":
+          description: No autenticado
+    post:
+      summary: Crear una etiqueta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                color:
+                  type: string
+                  maxLength: 20
+      responses:
+        "201":
+          description: Etiqueta creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          description: Datos inválidos
+        "409":
+          description: Ya existe una etiqueta con ese nombre
+  /tags/{id}:
+    delete:
+      summary: Eliminar una etiqueta propia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Etiqueta eliminada
+        "404":
+          description: Etiqueta no encontrada
 components:
   parameters:
     TaskId:
@@ -83,16 +449,115 @@ components:
       required: true
       schema:
         type: integer
+    TaskIdParent:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: integer
+    SubtaskId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    ProjectId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
-    Task:
+    User:
       type: object
       properties:
         id:
+          type: integer
+        email:
+          type: string
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        isDefault:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Priority:
+      type: string
+      enum: [low, medium, high, urgent]
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+    Subtask:
+      type: object
+      properties:
+        id:
+          type: integer
+        taskId:
           type: integer
         title:
           type: string
         completed:
           type: boolean
+        position:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        completed:
+          type: boolean
+        priority:
+          $ref: "#/components/schemas/Priority"
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
         createdAt:
           type: string
           format: date-time

@@ -1,5 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
 import rateLimit from "express-rate-limit";
@@ -8,8 +9,12 @@ import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 import { loadOpenApiDocument } from "./openapi/index.js";
+import { authRoutes } from "./routes/authRoutes.js";
 import { healthRoutes } from "./routes/healthRoutes.js";
+import { projectRoutes } from "./routes/projectRoutes.js";
+import { tagRoutes } from "./routes/tagRoutes.js";
 import { taskRoutes } from "./routes/taskRoutes.js";
 import { logger } from "./utils/logger.js";
 
@@ -20,8 +25,9 @@ export function createApp(): Express {
   const app = express();
 
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN }));
+  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   app.use(express.json());
+  app.use(cookieParser(env.COOKIE_SECRET));
   app.use(pinoHttp({ logger, autoLogging: env.NODE_ENV !== "test" }));
   app.use(
     rateLimit({
@@ -33,7 +39,10 @@ export function createApp(): Express {
   );
 
   app.use("/health", healthRoutes);
-  app.use("/api/tasks", taskRoutes);
+  app.use("/api/auth", authRoutes);
+  app.use("/api/projects", requireAuth, projectRoutes);
+  app.use("/api/tasks", requireAuth, taskRoutes);
+  app.use("/api/tags", requireAuth, tagRoutes);
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(loadOpenApiDocument()));
   app.use(express.static(publicDir));
 

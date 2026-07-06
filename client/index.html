@@ -8,44 +8,10 @@
 </head>
 <body>
   <a class="skip-link" href="#main-heading">Saltar al contenido</a>
-  <main class="app">
-    <header class="app-header">
-      <h1 id="main-heading">Mis tareas</h1>
-      <button id="theme-toggle" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
-        <span aria-hidden="true">🌙</span>
-      </button>
-    </header>
-
-    <form id="task-form" aria-label="Añadir nueva tarea">
-      <input
-        id="task-input"
-        type="text"
-        placeholder="¿Qué necesitas hacer?"
-        autocomplete="off"
-        maxlength="200"
-        aria-label="Título de la nueva tarea"
-      />
-      <button type="submit">Añadir</button>
-    </form>
-
-    <nav class="filters" role="tablist" aria-label="Filtrar tareas">
-      <button class="filter active" data-filter="all" role="tab" aria-selected="true">Todas</button>
-      <button class="filter" data-filter="active" role="tab" aria-selected="false">Activas</button>
-      <button class="filter" data-filter="completed" role="tab" aria-selected="false">Completadas</button>
-    </nav>
-
-    <ul id="task-list" aria-live="polite"></ul>
-
-    <p id="empty-state" class="empty-state" hidden>No hay tareas todavía. ¡Añade la primera!</p>
-
-    <footer class="app-footer">
-      <span id="task-counter">0 tareas</span>
-      <button id="clear-completed" type="button">Borrar completadas</button>
-    </footer>
-  </main>
+  <div id="app"></div>
 
   <div id="toast-container" aria-live="assertive"></div>
 
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/app.ts"></script>
 </body>
 </html>
