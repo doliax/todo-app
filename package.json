@@ -1,14 +1,25 @@
 {
-  "name": "pruebas-claude-todo",
+  "name": "todo-app",
+  "private": true,
   "version": "1.0.0",
-  "description": "App de tareas de ejemplo para demostrar Claude Code",
-  "main": "server.js",
-  "type": "commonjs",
+  "description": "Aplicación de tareas de nivel profesional: API en TypeScript + frontend Vite",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace server && npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "test": "npm run test --workspace server",
+    "test:coverage": "npm run test:coverage --workspace server",
+    "lint": "npm run lint --workspace server && npm run lint --workspace client",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace client",
+    "format": "prettier --write .",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
-  "dependencies": {
-    "express": "^4.19.2"
+  "devDependencies": {
+    "prettier": "^3.3.3"
   }
 }
