@@ -35,6 +35,8 @@ Cada cambio sigue el mismo ciclo: implementar → `npm run verify` (lint, typech
 - **Búsqueda, filtro y orden**: por texto, prioridad, etiqueta, estado completado, y ordenación por fecha de creación/límite/prioridad/título.
 - **Panel de detalle**: edición de prioridad, fecha límite, etiquetas y subtareas de una tarea sin salir de la vista principal.
 - **Tema claro/oscuro y tipografía** persistentes por usuario (localStorage).
+- **Interfaz "vibrant glass"**: superficies translúcidas con blur, acentos en degradado violeta→fucsia, fondo aurora animado y microinteracciones (entrada escalonada de tareas, checkbox con rebote, panel deslizante) — todo en CSS puro y respetando `prefers-reduced-motion`.
+- **Exportación a Airtable** (opcional): un clic sincroniza las tareas del proyecto actual con una base de Airtable vía upsert. Ver [Integración con Airtable](#integración-con-airtable-opcional).
 
 ## Arquitectura
 
@@ -152,6 +154,23 @@ Definidas y validadas con zod en `server/src/config/env.ts`:
 | `CORS_ORIGIN` | `*` | Origen permitido por CORS — **rechazado en `NODE_ENV=production`** (incompatible con cookies de sesión); especifica un origen concreto |
 | `COOKIE_SECRET` | *(valor de desarrollo, inseguro)* | Firma las cookies de sesión — **obligatorio sobrescribirlo en producción** (mínimo 16 caracteres); el arranque falla si sigue siendo el valor por defecto |
 | `SESSION_TTL_MS` | `604800000` (7 días) | Duración de una sesión desde el login |
+| `AIRTABLE_TOKEN` | *(vacío — integración desactivada)* | Personal access token de Airtable (scope `data.records:write` sobre la base) |
+| `AIRTABLE_BASE_ID` | *(vacío — integración desactivada)* | ID de la base de Airtable (empieza por `app…`) |
+| `AIRTABLE_TABLE` | `Tasks` | Nombre de la tabla destino en la base |
+
+## Integración con Airtable (opcional)
+
+Si defines `AIRTABLE_TOKEN` y `AIRTABLE_BASE_ID`, aparece un botón de sincronización en la cabecera de la app que exporta todas las tareas del proyecto actual a Airtable con un clic (`POST /api/integrations/airtable/projects/:id/export`). La exportación usa *upsert* sobre el campo `Task ID`, así que re-exportar actualiza los registros existentes en lugar de duplicarlos.
+
+Preparación (una sola vez):
+
+1. Crea un [personal access token](https://airtable.com/create/tokens) con el scope `data.records:write` y acceso a tu base.
+2. En la base, crea una tabla (por defecto `Tasks`) con estos campos: `Task ID` (texto, único), `Title` (texto), `Completed` (checkbox), `Priority` (texto o single select), `Due date` (fecha), `Tags` (texto), `Project` (texto) y `Created at` (texto o fecha).
+3. Arranca el servidor con las variables: `AIRTABLE_TOKEN=pat… AIRTABLE_BASE_ID=app… npm start` (o añádelas a tu `.env`).
+
+Decisiones de diseño: se eligió Airtable frente a Google Sheets porque su API REST funciona con un token simple (sin flujo OAuth ni credenciales de service account) y sin dependencias nuevas — se llama con el `fetch` nativo de Node. La integración es *opt-in* por variables de entorno: sin configurar, el endpoint responde `503` y el botón ni se muestra (el cliente consulta `GET /api/integrations` al arrancar). El servidor nunca expone el token al navegador, y los errores de Airtable se registran en el log del servidor sin reenviar su detalle al cliente.
+
+> **Límite conocido:** las credenciales de Airtable son globales de la instancia, no por usuario. Todos los usuarios registrados exportan a la misma base (y por tanto pueden escribir en la base del operador), y las tareas de usuarios distintos conviven en la misma tabla. La integración está pensada para despliegues personales o de confianza; soportar multi-usuario real requeriría almacenar un token cifrado por usuario.
 
 ## Seguridad y fiabilidad
 

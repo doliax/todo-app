@@ -38,6 +38,38 @@ describe("api", () => {
     await expect(api.auth.login("a@b.com", "bad")).rejects.toThrow(ApiError);
   });
 
+  it("consulta el estado de las integraciones", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify({ airtable: { configured: true } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const status = await api.integrations.status();
+    expect(status.airtable.configured).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/integrations",
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
+  it("exporta un proyecto a Airtable con POST", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify({ exported: 3 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const result = await api.integrations.exportToAirtable(7);
+    expect(result).toEqual({ exported: 3 });
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/integrations/airtable/projects/7/export",
+      expect.objectContaining({ method: "POST", credentials: "include" }),
+    );
+  });
+
   it("sends credentials and a JSON body on tasks.create", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(JSON.stringify({ id: 1, title: "Test", completed: false }), {

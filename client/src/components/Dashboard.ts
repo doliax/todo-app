@@ -2,6 +2,7 @@ import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import htm from "htm";
 import { ApiError } from "../api";
+import { loadIntegrations } from "../state/integrations";
 import { loadProjects } from "../state/projects";
 import { loadTasks } from "../state/tasks";
 import { showToast } from "../toast";
@@ -15,6 +16,7 @@ export function Dashboard() {
 
   useEffect(() => {
     (async () => {
+      void loadIntegrations();
       try {
         await loadProjects();
         await loadTasks();

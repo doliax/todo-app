@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+export interface IntegrationsStatus {
+  airtable: { configured: boolean };
+}
+
+export interface AirtableExportResult {
+  exported: number;
+}
+
 export interface TaskFilters {
   q?: string;
   completed?: boolean;
@@ -137,6 +145,20 @@ export const api = {
 
     async remove(taskId: number, id: number): Promise<void> {
       return handle<void>(await jsonRequest(`/api/tasks/${taskId}/subtasks/${id}`, "DELETE"));
+    },
+  },
+
+  integrations: {
+    async status(): Promise<IntegrationsStatus> {
+      return handle<IntegrationsStatus>(
+        await fetch("/api/integrations", { credentials: "include" }),
+      );
+    },
+
+    async exportToAirtable(projectId: number): Promise<AirtableExportResult> {
+      return handle<AirtableExportResult>(
+        await jsonRequest(`/api/integrations/airtable/projects/${projectId}/export`, "POST"),
+      );
     },
   },
 

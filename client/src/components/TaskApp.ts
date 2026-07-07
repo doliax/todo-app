@@ -2,6 +2,7 @@ import { h } from "preact";
 import htm from "htm";
 import { currentUser, logout } from "../state/auth";
 import { currentProject } from "../state/projects";
+import { AirtableSyncButton } from "./AirtableSyncButton";
 import { FilterTabs } from "./FilterTabs";
 import { FontSelect } from "./FontSelect";
 import { SearchSortBar } from "./SearchSortBar";
@@ -19,6 +20,7 @@ export function TaskApp() {
         <h1 id="main-heading">${currentProject.value?.name ?? "Mis tareas"}</h1>
         <div class="header-controls">
           <span class="user-name">${currentUser.value?.displayName}</span>
+          <${AirtableSyncButton} />
           <${FontSelect} />
           <${ThemeToggle} />
           <button

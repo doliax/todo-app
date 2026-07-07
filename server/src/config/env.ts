@@ -20,6 +20,11 @@ const envSchema = z
       .int()
       .positive()
       .default(7 * 24 * 60 * 60 * 1000),
+    // Integración opcional con Airtable: si TOKEN y BASE_ID están presentes,
+    // se habilita la exportación de proyectos (POST /api/integrations/airtable/...).
+    AIRTABLE_TOKEN: z.string().min(1).optional(),
+    AIRTABLE_BASE_ID: z.string().min(1).optional(),
+    AIRTABLE_TABLE: z.string().min(1).default("Tasks"),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV !== "production") return;

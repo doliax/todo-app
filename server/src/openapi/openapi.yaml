@@ -441,6 +441,52 @@ paths:
           description: Etiqueta eliminada
         "404":
           description: Etiqueta no encontrada
+  /integrations:
+    get:
+      summary: Estado de las integraciones externas
+      responses:
+        "200":
+          description: Qué integraciones están configuradas en el servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  airtable:
+                    type: object
+                    properties:
+                      configured:
+                        type: boolean
+  /integrations/airtable/projects/{projectId}/export:
+    post:
+      summary: Exportar (upsert) las tareas de un proyecto a Airtable
+      description: >
+        Envía todas las tareas del proyecto a la tabla configurada
+        (AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE) usando upsert
+        sobre el campo "Task ID", por lo que re-exportar actualiza en vez
+        de duplicar.
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exportación completada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exported:
+                    type: integer
+        "404":
+          description: Proyecto no encontrado
+        "502":
+          description: Airtable devolvió un error
+        "503":
+          description: La integración no está configurada
 components:
   parameters:
     TaskId:
