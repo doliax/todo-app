@@ -39,6 +39,7 @@ Cada cambio sigue el mismo ciclo: implementar → `npm run verify` (lint, typech
 - **Estadísticas reales por zona**: además de la referencia, el detalle de zona agrega el precio medio real de los anuncios publicados (por operación) y su número.
 - **Opiniones por zona**: valoración 1–5 estrellas + comentario, una por usuario y zona (editable/eliminable por su autor). El listado de zonas muestra la valoración media.
 - **Búsqueda con filtros**: por zona, operación (venta/alquiler), precio mín/máx, habitaciones mínimas y texto, con ordenación por fecha, precio, €/m² o superficie.
+- **"Fotos" ilustrativas generadas**: cada anuncio muestra una ilustración SVG determinista de una fachada mediterránea derivada de sus datos (habitaciones → columnas de ventanas, planta → altura, id → paleta). Sin subida de ficheros ni imágenes externas, así que la CSP de `helmet` (`img-src 'self'`) se mantiene intacta.
 - **Tema claro/oscuro y tipografía** persistentes por usuario (localStorage).
 - **Interfaz "vibrant glass"**: superficies translúcidas con blur, acentos en degradado violeta→fucsia, fondo aurora animado y microinteracciones — todo en CSS puro y respetando `prefers-reduced-motion`.
 

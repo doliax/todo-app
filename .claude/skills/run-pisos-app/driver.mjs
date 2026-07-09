@@ -284,6 +284,8 @@ async function browserSmokeTest() {
     await card.waitFor({ timeout: 5000 });
     await card.locator(".verdict-badge").waitFor({ timeout: 5000 });
     ok("Publishing through the form renders the listing card with a verdict badge");
+    await card.locator(".listing-photo svg").waitFor({ timeout: 5000 });
+    ok("The listing card renders its generated illustration");
     await page.screenshot({ path: join(screenshotsDir, "04-listing-published.png") });
 
     // The operation filter narrows the results live.

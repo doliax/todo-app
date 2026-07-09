@@ -7,6 +7,7 @@ import { removeListing } from "../state/listings";
 import { refreshZoneData } from "../state/zones";
 import { showToast } from "../toast";
 import type { Listing } from "../types";
+import { ListingPhoto } from "./ListingPhoto";
 import { VerdictBadge } from "./VerdictBadge";
 
 const html = htm.bind(h);
@@ -26,6 +27,8 @@ export function ListingCard({ listing }: { listing: Listing }) {
 
   return html`
     <li class="listing">
+      <${ListingPhoto} listing=${listing} />
+      <div class="listing-body">
       <div class="listing-header">
         <h3 class="listing-title">${listing.title}</h3>
         <span class="listing-price">${formatPrice(listing.price, listing.operation)}</span>
@@ -66,6 +69,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             </button>
           </div>`
         : null}
+      </div>
     </li>
   `;
 }
