@@ -5,6 +5,7 @@ import { currentUser, logout } from "../state/auth";
 import { selectedZone } from "../state/zones";
 import { FilterBar } from "./FilterBar";
 import { FontSelect } from "./FontSelect";
+import { ListingDetailPanel } from "./ListingDetailPanel";
 import { ListingForm } from "./ListingForm";
 import { ListingList } from "./ListingList";
 import { ThemeToggle } from "./ThemeToggle";
@@ -54,6 +55,7 @@ export function SearchApp() {
       ${publishing ? html`<${ListingForm} onPublished=${() => setPublishing(false)} />` : null}
 
       <${ListingList} />
+      <${ListingDetailPanel} />
     </main>
   `;
 }

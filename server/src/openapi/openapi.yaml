@@ -396,6 +396,9 @@ components:
         zoneId: { type: integer }
         zoneName: { type: string }
         zoneDistrict: { type: string }
+        ownerName:
+          type: string
+          description: Nombre visible del anunciante; nunca se expone su email
         title: { type: string }
         description: { type: string, nullable: true }
         operation: { $ref: "#/components/schemas/Operation" }

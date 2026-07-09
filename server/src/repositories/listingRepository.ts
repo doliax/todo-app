@@ -56,10 +56,12 @@ const SELECT_SQL = `
     listings.*,
     zones.name AS zone_name,
     zones.district AS zone_district,
+    users.display_name AS owner_name,
     zones.sale_ref_price_m2 AS zone_sale_ref_price_m2,
     zones.rent_ref_price_m2 AS zone_rent_ref_price_m2
   FROM listings
   JOIN zones ON zones.id = listings.zone_id
+  JOIN users ON users.id = listings.user_id
 `;
 
 export const listingRepository = {

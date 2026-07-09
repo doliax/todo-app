@@ -18,14 +18,16 @@ export interface Listing {
 }
 
 /**
- * Anuncio tal y como sale del repositorio: unido a su zona, incluyendo los
- * precios de referencia que el servicio necesita para calcular el análisis.
- * Los precios de referencia no forman parte de la respuesta pública del
- * anuncio (el servicio los consume y los descarta).
+ * Anuncio tal y como sale del repositorio: unido a su zona (incluyendo los
+ * precios de referencia que el servicio necesita para calcular el análisis)
+ * y al nombre visible de su anunciante. Los precios de referencia no forman
+ * parte de la respuesta pública del anuncio (el servicio los consume y los
+ * descarta); del anunciante solo se expone su displayName, nunca el email.
  */
 export interface ListingRecord extends Listing {
   zoneName: string;
   zoneDistrict: string;
+  ownerName: string;
   zoneSaleRefPriceM2: number;
   zoneRentRefPriceM2: number;
 }
@@ -46,6 +48,7 @@ export interface ListingRow {
   updated_at: string;
   zone_name: string;
   zone_district: string;
+  owner_name: string;
   zone_sale_ref_price_m2: number;
   zone_rent_ref_price_m2: number;
 }
@@ -67,6 +70,7 @@ export function rowToListingRecord(row: ListingRow): ListingRecord {
     updatedAt: row.updated_at,
     zoneName: row.zone_name,
     zoneDistrict: row.zone_district,
+    ownerName: row.owner_name,
     zoneSaleRefPriceM2: row.zone_sale_ref_price_m2,
     zoneRentRefPriceM2: row.zone_rent_ref_price_m2,
   };

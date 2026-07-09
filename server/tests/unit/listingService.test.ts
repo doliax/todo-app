@@ -52,6 +52,7 @@ const record: ListingRecord = {
   updatedAt: "2026-01-01T00:00:00.000Z",
   zoneName: "Russafa",
   zoneDistrict: "L'Eixample",
+  ownerName: "Ana",
   zoneSaleRefPriceM2: 3000,
   zoneRentRefPriceM2: 15,
 };
@@ -82,7 +83,11 @@ describe("listingService", () => {
 
     expect(listing).not.toHaveProperty("zoneSaleRefPriceM2");
     expect(listing).not.toHaveProperty("zoneRentRefPriceM2");
-    expect(listing).toMatchObject({ zoneName: "Russafa", zoneDistrict: "L'Eixample" });
+    expect(listing).toMatchObject({
+      zoneName: "Russafa",
+      zoneDistrict: "L'Eixample",
+      ownerName: "Ana",
+    });
   });
 
   it("usa la referencia de alquiler para anuncios de alquiler", () => {

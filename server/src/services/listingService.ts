@@ -9,10 +9,11 @@ import {
 import { analyzePrice, referencePriceFor, type PriceAnalysis } from "./priceAnalysis.js";
 import { zoneService } from "./zoneService.js";
 
-/** Forma pública de un anuncio: datos + zona + veredicto de precio calculado. */
+/** Forma pública de un anuncio: datos + zona + anunciante + veredicto de precio. */
 export interface ListingResponse extends Listing {
   zoneName: string;
   zoneDistrict: string;
+  ownerName: string;
   analysis: PriceAnalysis;
 }
 

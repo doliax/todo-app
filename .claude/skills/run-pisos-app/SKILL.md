@@ -54,6 +54,7 @@ Screenshots land in `.claude/skills/run-pisos-app/screenshots/`:
 | `02-logged-in.png` | zone sidebar + global results right after registering |
 | `03-zone-panel.png` | Russafa selected: zone panel with reference prices and reviews |
 | `04-listing-published.png` | listing published through the form, verdict badge visible |
+| `04b-listing-detail.png` | slide-in detail panel opened from the card's "Ver más" button |
 | `05-review-published.png` | review submitted and rendered in the zone panel |
 | `06-after-delete.png` | listing removed after clicking its delete button |
 | `07-all-zones.png` | back on the "Todas las zonas" global search |

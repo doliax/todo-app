@@ -1,9 +1,26 @@
-import { signal } from "@preact/signals";
+import { computed, signal } from "@preact/signals";
 import { api, type ListingSort } from "../api";
 import type { Listing, Operation } from "../types";
 import { selectedZoneId } from "./zones";
 
 export const listings = signal<Listing[]>([]);
+
+/** Anuncio abierto en el panel de detalle (null = panel cerrado). */
+export const openListingId = signal<number | null>(null);
+
+// Se resuelve contra la lista cargada: si el anuncio desaparece (borrado o
+// filtrado), el panel se cierra solo.
+export const openListing = computed(
+  () => listings.value.find((l) => l.id === openListingId.value) ?? null,
+);
+
+export function openListingDetail(id: number): void {
+  openListingId.value = id;
+}
+
+export function closeListingDetail(): void {
+  openListingId.value = null;
+}
 
 // Filtros de búsqueda. Los numéricos se guardan como texto tal y como los
 // escribe el usuario y se convierten al lanzar la petición.

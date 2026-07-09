@@ -3,7 +3,7 @@ import htm from "htm";
 import { ApiError, api } from "../api";
 import { formatPrice, formatPricePerM2 } from "../format";
 import { currentUser } from "../state/auth";
-import { removeListing } from "../state/listings";
+import { openListingDetail, removeListing } from "../state/listings";
 import { refreshZoneData } from "../state/zones";
 import { showToast } from "../toast";
 import type { Listing } from "../types";
@@ -56,19 +56,27 @@ export function ListingCard({ listing }: { listing: Listing }) {
       </div>
 
       ${listing.description ? html`<p class="listing-description">${listing.description}</p>` : null}
-      ${own
-        ? html`<div class="listing-actions">
-            <span class="own-badge">Tu anuncio</span>
-            <button
-              type="button"
-              class="delete"
-              aria-label='Eliminar "${listing.title}"'
-              onClick=${() => void remove()}
-            >
-              Eliminar
-            </button>
-          </div>`
-        : null}
+      <div class="listing-actions">
+        <button
+          type="button"
+          class="details"
+          aria-label='Ver detalles de "${listing.title}"'
+          onClick=${() => openListingDetail(listing.id)}
+        >
+          Ver más
+        </button>
+        ${own
+          ? html`<span class="own-badge">Tu anuncio</span>
+              <button
+                type="button"
+                class="delete"
+                aria-label='Eliminar "${listing.title}"'
+                onClick=${() => void remove()}
+              >
+                Eliminar
+              </button>`
+          : null}
+      </div>
       </div>
     </li>
   `;

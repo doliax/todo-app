@@ -53,6 +53,7 @@ export interface Listing {
   zoneId: number;
   zoneName: string;
   zoneDistrict: string;
+  ownerName: string;
   title: string;
   description: string | null;
   operation: Operation;

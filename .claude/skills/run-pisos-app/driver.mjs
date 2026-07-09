@@ -286,6 +286,20 @@ async function browserSmokeTest() {
     ok("Publishing through the form renders the listing card with a verdict badge");
     await card.locator(".listing-photo svg").waitFor({ timeout: 5000 });
     ok("The listing card renders its generated illustration");
+
+    // "Ver más" opens the slide-in detail panel with the full record.
+    await card.locator("button.details").click();
+    const panel = page.locator(".listing-detail-panel");
+    await panel.waitFor({ timeout: 5000 });
+    // innerText reflects CSS text-transform (labels render uppercase) — compare case-insensitively.
+    const detailText = (await panel.innerText()).toLowerCase();
+    detailText.includes("anunciante") && detailText.includes("playwright") && detailText.includes("€/m²")
+      ? ok("Detail panel shows the full listing info incl. the publisher name")
+      : fail("Detail panel content", detailText.slice(0, 160));
+    await page.screenshot({ path: join(screenshotsDir, "04b-listing-detail.png") });
+    await page.click(".listing-detail-panel .close-panel");
+    await panel.waitFor({ state: "detached", timeout: 5000 });
+    ok("Detail panel closes with its close button");
     await page.screenshot({ path: join(screenshotsDir, "04-listing-published.png") });
 
     // The operation filter narrows the results live.

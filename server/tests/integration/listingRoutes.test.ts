@@ -47,7 +47,7 @@ describe("API /api/listings", () => {
   });
 
   it("crea un anuncio y devuelve el análisis de precio frente a la zona", async () => {
-    const { agent } = await registerAndLogin(app);
+    const { agent } = await registerAndLogin(app, { displayName: "Vendedora Ana" });
     const zone = await getZone(agent);
 
     // Precio elegido para quedar exactamente en la referencia de la zona.
@@ -59,6 +59,7 @@ describe("API /api/listings", () => {
     expect(res.body).toMatchObject({
       zoneName: "Russafa",
       operation: "venta",
+      ownerName: "Vendedora Ana",
       analysis: {
         pricePerM2: zone.saleRefPriceM2,
         referencePriceM2: zone.saleRefPriceM2,
@@ -67,6 +68,7 @@ describe("API /api/listings", () => {
       },
     });
     expect(res.body).not.toHaveProperty("zoneSaleRefPriceM2");
+    expect(JSON.stringify(res.body)).not.toContain("@example.com");
   });
 
   it("señala un anuncio muy por encima del precio de la zona", async () => {
