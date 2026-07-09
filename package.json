@@ -1,8 +1,8 @@
 {
-  "name": "todo-app",
+  "name": "pisos-valencia",
   "private": true,
-  "version": "1.0.0",
-  "description": "Aplicación de tareas de nivel profesional: API en TypeScript + frontend Vite",
+  "version": "2.0.0",
+  "description": "Buscador de pisos por zonas de València: API en TypeScript + frontend Vite",
   "workspaces": [
     "server",
     "client"

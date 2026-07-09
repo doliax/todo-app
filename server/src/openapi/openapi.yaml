@@ -1,14 +1,43 @@
 openapi: 3.0.3
 info:
-  title: Todo API
-  version: 1.0.0
-  description: API profesional de gestión de tareas — proyecto de demostración de Claude Code.
+  title: Pisos València API
+  version: 2.0.0
+  description: |
+    API del buscador de pisos por zonas de València. Cada anuncio se compara
+    con el precio de referencia de su zona y se devuelve con un veredicto
+    (`analysis`) que indica si está por debajo, en línea o por encima del
+    mercado. Los usuarios pueden además publicar opiniones sobre cada zona.
+
+    Autenticación por sesión: cookie `sid` httpOnly y firmada, emitida por
+    `/api/auth/register` o `/api/auth/login`. Todas las rutas fuera de
+    `/api/auth` y `/health` la requieren.
 servers:
-  - url: /api
+  - url: /
+tags:
+  - name: auth
+    description: Registro, inicio y cierre de sesión
+  - name: zones
+    description: Zonas (barrios) de València con precios de referencia y opiniones
+  - name: listings
+    description: Anuncios de pisos con análisis de precio
+  - name: reviews
+    description: Opiniones de zona del usuario autenticado
+  - name: health
+    description: Comprobación de estado
+
 paths:
-  /auth/register:
+  /health:
+    get:
+      tags: [health]
+      summary: Estado del servicio
+      responses:
+        "200":
+          description: El servicio está operativo
+
+  /api/auth/register:
     post:
-      summary: Registrar un usuario nuevo
+      tags: [auth]
+      summary: Crear cuenta e iniciar sesión
       requestBody:
         required: true
         content:
@@ -17,30 +46,22 @@ paths:
               type: object
               required: [email, password, displayName]
               properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  minLength: 8
-                  maxLength: 72
-                displayName:
-                  type: string
-                  minLength: 1
-                  maxLength: 80
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 72 }
+                displayName: { type: string, minLength: 1, maxLength: 80 }
       responses:
         "201":
-          description: Usuario creado, sesión iniciada (cookie httpOnly `sid`)
+          description: Usuario creado; establece la cookie de sesión
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-        "400":
-          description: Datos inválidos
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/ValidationError" }
         "409":
-          description: Ya existe una cuenta con ese email
-  /auth/login:
+          description: El email ya está registrado
+
+  /api/auth/login:
     post:
+      tags: [auth]
       summary: Iniciar sesión
       requestBody:
         required: true
@@ -50,98 +71,108 @@ paths:
               type: object
               required: [email, password]
               properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
+                email: { type: string, format: email }
+                password: { type: string }
       responses:
         "200":
-          description: Sesión iniciada (cookie httpOnly `sid`)
+          description: Sesión iniciada; establece la cookie de sesión
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/User"
+              schema: { $ref: "#/components/schemas/User" }
         "401":
           description: Credenciales inválidas
-  /auth/logout:
+
+  /api/auth/logout:
     post:
-      summary: Cerrar sesión
+      tags: [auth]
+      summary: Cerrar la sesión actual
       responses:
         "204":
-          description: Sesión cerrada
-  /auth/me:
+          description: Sesión cerrada y cookie eliminada
+
+  /api/auth/me:
     get:
-      summary: Obtener el usuario autenticado
+      tags: [auth]
+      summary: Usuario autenticado actual
       responses:
         "200":
-          description: Usuario autenticado
+          description: Usuario de la sesión
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-        "401":
-          description: No autenticado
-  /projects:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/zones:
     get:
-      summary: Listar los proyectos del usuario autenticado
+      tags: [zones]
+      summary: Listar zonas con precios de referencia y agregados
       responses:
         "200":
-          description: Lista de proyectos
+          description: Zonas ordenadas por nombre
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: "#/components/schemas/Project"
-        "401":
-          description: No autenticado
+                items: { $ref: "#/components/schemas/ZoneSummary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/zones/{id}:
+    get:
+      tags: [zones]
+      summary: Detalle de zona con estadísticas reales de mercado
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      responses:
+        "200":
+          description: Zona con precios medios reales de sus anuncios
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ZoneDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/zones/{id}/reviews:
+    get:
+      tags: [zones]
+      summary: Opiniones de la zona
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      responses:
+        "200":
+          description: Opiniones más recientes primero
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Review" }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
-      summary: Crear un proyecto
+      tags: [zones]
+      summary: Publicar una opinión sobre la zona (una por usuario)
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [name]
+              required: [rating, comment]
               properties:
-                name:
-                  type: string
-                  minLength: 1
-                  maxLength: 100
-                color:
-                  type: string
-                  maxLength: 20
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, minLength: 1, maxLength: 1000 }
       responses:
         "201":
-          description: Proyecto creado
+          description: Opinión creada
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/Project"
-        "400":
-          description: Datos inválidos
-        "401":
-          description: No autenticado
-  /projects/{id}:
-    get:
-      summary: Obtener un proyecto propio
-      parameters:
-        - $ref: "#/components/parameters/ProjectId"
-      responses:
-        "200":
-          description: Proyecto encontrado
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Project"
-        "404":
-          description: Proyecto no encontrado
+              schema: { $ref: "#/components/schemas/Review" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: El usuario ya opinó sobre esta zona
+
+  /api/reviews/{id}:
     patch:
-      summary: Actualizar un proyecto propio
-      parameters:
-        - $ref: "#/components/parameters/ProjectId"
+      tags: [reviews]
+      summary: Editar una opinión propia
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
       requestBody:
         required: true
         content:
@@ -149,464 +180,274 @@ paths:
             schema:
               type: object
               properties:
-                name:
-                  type: string
-                color:
-                  type: string
-                  nullable: true
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, minLength: 1, maxLength: 1000 }
       responses:
         "200":
-          description: Proyecto actualizado
+          description: Opinión actualizada
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/Project"
-        "404":
-          description: Proyecto no encontrado
+              schema: { $ref: "#/components/schemas/Review" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
-      summary: Eliminar un proyecto propio
-      parameters:
-        - $ref: "#/components/parameters/ProjectId"
+      tags: [reviews]
+      summary: Eliminar una opinión propia
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
       responses:
         "204":
-          description: Proyecto eliminado
-        "404":
-          description: Proyecto no encontrado
-  /tasks:
+          description: Opinión eliminada
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/listings:
     get:
-      summary: Listar las tareas de un proyecto propio, con filtros y orden
+      tags: [listings]
+      summary: Buscar anuncios (todos incluyen análisis de precio)
       parameters:
-        - name: projectId
-          in: query
-          required: true
-          schema:
-            type: integer
-        - name: q
-          in: query
-          description: Búsqueda de texto libre en el título
-          schema:
-            type: string
-        - name: completed
-          in: query
-          schema:
-            type: string
-            enum: ["true", "false"]
-        - name: priority
-          in: query
-          schema:
-            $ref: "#/components/schemas/Priority"
-        - name: tag
-          in: query
-          description: Nombre exacto de una etiqueta propia
-          schema:
-            type: string
+        - { name: zoneId, in: query, schema: { type: integer } }
+        - { name: operation, in: query, schema: { $ref: "#/components/schemas/Operation" } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: minRooms, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string }, description: Búsqueda en el título }
         - name: sort
           in: query
-          schema:
-            type: string
-            enum: [createdAt, dueDate, priority, title]
+          schema: { type: string, enum: [createdAt, price, pricePerM2, areaM2] }
         - name: order
           in: query
-          schema:
-            type: string
-            enum: [asc, desc]
+          schema: { type: string, enum: [asc, desc] }
       responses:
         "200":
-          description: Lista de tareas
+          description: Anuncios que cumplen los filtros
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: "#/components/schemas/Task"
-        "401":
-          description: No autenticado
-        "404":
-          description: Proyecto no encontrado
+                items: { $ref: "#/components/schemas/Listing" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
-      summary: Crear una tarea en un proyecto propio
+      tags: [listings]
+      summary: Publicar un anuncio
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [projectId, title]
-              properties:
-                projectId:
-                  type: integer
-                title:
-                  type: string
-                  minLength: 1
-                  maxLength: 200
-                priority:
-                  $ref: "#/components/schemas/Priority"
-                dueDate:
-                  type: string
-                  format: date
-                  nullable: true
-                tagNames:
-                  type: array
-                  items:
-                    type: string
-                  maxItems: 20
+            schema: { $ref: "#/components/schemas/ListingInput" }
       responses:
         "201":
-          description: Tarea creada
+          description: Anuncio creado con su análisis de precio
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/Task"
-        "400":
-          description: Datos inválidos
+              schema: { $ref: "#/components/schemas/Listing" }
+        "400": { $ref: "#/components/responses/ValidationError" }
         "404":
-          description: Proyecto no encontrado
-  /tasks/{id}:
+          description: La zona indicada no existe
+
+  /api/listings/{id}:
+    get:
+      tags: [listings]
+      summary: Detalle de un anuncio
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
+      responses:
+        "200":
+          description: Anuncio con análisis de precio
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
-      summary: Actualizar una tarea
-      parameters:
-        - $ref: "#/components/parameters/TaskId"
+      tags: [listings]
+      summary: Editar un anuncio propio
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                completed:
-                  type: boolean
-                priority:
-                  $ref: "#/components/schemas/Priority"
-                dueDate:
-                  type: string
-                  format: date
-                  nullable: true
-                tagNames:
-                  type: array
-                  items:
-                    type: string
-                  maxItems: 20
+            schema: { $ref: "#/components/schemas/ListingUpdate" }
       responses:
         "200":
-          description: Tarea actualizada
+          description: Anuncio actualizado
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/Task"
-        "404":
-          description: Tarea no encontrada
+              schema: { $ref: "#/components/schemas/Listing" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
-      summary: Eliminar una tarea
-      parameters:
-        - $ref: "#/components/parameters/TaskId"
+      tags: [listings]
+      summary: Eliminar un anuncio propio
+      parameters: [{ $ref: "#/components/parameters/PathId" }]
       responses:
         "204":
-          description: Tarea eliminada
-        "404":
-          description: Tarea no encontrada
-  /tasks/{taskId}/subtasks:
-    get:
-      summary: Listar las subtareas de una tarea propia
-      parameters:
-        - $ref: "#/components/parameters/TaskIdParent"
-      responses:
-        "200":
-          description: Lista de subtareas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Subtask"
-        "404":
-          description: Tarea no encontrada
-    post:
-      summary: Crear una subtarea
-      parameters:
-        - $ref: "#/components/parameters/TaskIdParent"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [title]
-              properties:
-                title:
-                  type: string
-                  minLength: 1
-                  maxLength: 200
-      responses:
-        "201":
-          description: Subtarea creada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Subtask"
-        "400":
-          description: Datos inválidos
-        "404":
-          description: Tarea no encontrada
-  /tasks/{taskId}/subtasks/{id}:
-    patch:
-      summary: Actualizar una subtarea
-      parameters:
-        - $ref: "#/components/parameters/TaskIdParent"
-        - $ref: "#/components/parameters/SubtaskId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                completed:
-                  type: boolean
-      responses:
-        "200":
-          description: Subtarea actualizada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Subtask"
-        "404":
-          description: Subtarea no encontrada
-    delete:
-      summary: Eliminar una subtarea
-      parameters:
-        - $ref: "#/components/parameters/TaskIdParent"
-        - $ref: "#/components/parameters/SubtaskId"
-      responses:
-        "204":
-          description: Subtarea eliminada
-        "404":
-          description: Subtarea no encontrada
-  /tags:
-    get:
-      summary: Listar las etiquetas del usuario autenticado
-      responses:
-        "200":
-          description: Lista de etiquetas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Tag"
-        "401":
-          description: No autenticado
-    post:
-      summary: Crear una etiqueta
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [name]
-              properties:
-                name:
-                  type: string
-                  minLength: 1
-                  maxLength: 50
-                color:
-                  type: string
-                  maxLength: 20
-      responses:
-        "201":
-          description: Etiqueta creada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Tag"
-        "400":
-          description: Datos inválidos
-        "409":
-          description: Ya existe una etiqueta con ese nombre
-  /tags/{id}:
-    delete:
-      summary: Eliminar una etiqueta propia
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: Etiqueta eliminada
-        "404":
-          description: Etiqueta no encontrada
-  /integrations:
-    get:
-      summary: Estado de las integraciones externas
-      responses:
-        "200":
-          description: Qué integraciones están configuradas en el servidor
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  airtable:
-                    type: object
-                    properties:
-                      configured:
-                        type: boolean
-  /integrations/airtable/projects/{projectId}/export:
-    post:
-      summary: Exportar (upsert) las tareas de un proyecto a Airtable
-      description: >
-        Envía todas las tareas del proyecto a la tabla configurada
-        (AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE) usando upsert
-        sobre el campo "Task ID", por lo que re-exportar actualiza en vez
-        de duplicar.
-      parameters:
-        - name: projectId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Exportación completada
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  exported:
-                    type: integer
-        "404":
-          description: Proyecto no encontrado
-        "502":
-          description: Airtable devolvió un error
-        "503":
-          description: La integración no está configurada
+          description: Anuncio eliminado
+        "404": { $ref: "#/components/responses/NotFound" }
+
 components:
   parameters:
-    TaskId:
+    PathId:
       name: id
       in: path
       required: true
-      schema:
-        type: integer
-    TaskIdParent:
-      name: taskId
-      in: path
-      required: true
-      schema:
-        type: integer
-    SubtaskId:
-      name: id
-      in: path
-      required: true
-      schema:
-        type: integer
-    ProjectId:
-      name: id
-      in: path
-      required: true
-      schema:
-        type: integer
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    Unauthorized:
+      description: No autenticado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: >-
+        Recurso no encontrado. También se devuelve cuando el recurso existe
+        pero pertenece a otro usuario (nunca 403), para no filtrar su
+        existencia ni su propiedad.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: Datos de entrada inválidos
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - type: object
+                properties:
+                  details: { type: object }
+
   schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+
     User:
       type: object
       properties:
-        id:
-          type: integer
-        email:
-          type: string
-        displayName:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    Project:
-      type: object
-      properties:
-        id:
-          type: integer
-        userId:
-          type: integer
-        name:
-          type: string
-        color:
-          type: string
-          nullable: true
-        isDefault:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    Priority:
+        id: { type: integer }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Operation:
       type: string
-      enum: [low, medium, high, urgent]
-    Tag:
+      enum: [venta, alquiler]
+
+    ZoneSummary:
       type: object
       properties:
-        id:
-          type: integer
-        userId:
-          type: integer
-        name:
-          type: string
-        color:
-          type: string
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        district: { type: string }
+        description: { type: string }
+        saleRefPriceM2:
+          type: number
+          description: Precio de referencia de venta (€/m²), dato orientativo sembrado
+        rentRefPriceM2:
+          type: number
+          description: Precio de referencia de alquiler (€/m²/mes), dato orientativo sembrado
+        listingCount: { type: integer }
+        reviewCount: { type: integer }
+        avgRating:
+          type: number
           nullable: true
-    Subtask:
+          description: Valoración media (1-5) o null si no hay opiniones
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    OperationStats:
+      type: object
+      nullable: true
+      properties:
+        count: { type: integer }
+        avgPricePerM2: { type: number }
+
+    ZoneDetail:
+      allOf:
+        - $ref: "#/components/schemas/ZoneSummary"
+        - type: object
+          properties:
+            market:
+              type: object
+              description: Precio medio real (€/m²) de los anuncios publicados
+              properties:
+                venta: { $ref: "#/components/schemas/OperationStats" }
+                alquiler: { $ref: "#/components/schemas/OperationStats" }
+
+    PriceAnalysis:
+      type: object
+      description: Veredicto del precio del anuncio frente a la referencia de su zona
+      properties:
+        pricePerM2: { type: number }
+        referencePriceM2: { type: number }
+        deviationPct:
+          type: number
+          description: Desviación porcentual (positiva = más caro que la zona)
+        verdict:
+          type: string
+          enum: [por_debajo, en_mercado, por_encima, muy_por_encima]
+        label: { type: string }
+
+    Listing:
       type: object
       properties:
-        id:
-          type: integer
-        taskId:
-          type: integer
-        title:
-          type: string
-        completed:
-          type: boolean
-        position:
-          type: integer
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    Task:
+        id: { type: integer }
+        userId: { type: integer }
+        zoneId: { type: integer }
+        zoneName: { type: string }
+        zoneDistrict: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        operation: { $ref: "#/components/schemas/Operation" }
+        price:
+          type: number
+          description: € totales en venta, €/mes en alquiler
+        areaM2: { type: number }
+        rooms: { type: integer }
+        bathrooms: { type: integer }
+        floor: { type: integer, nullable: true }
+        analysis: { $ref: "#/components/schemas/PriceAnalysis" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ListingInput:
+      type: object
+      required: [zoneId, title, operation, price, areaM2, rooms, bathrooms]
+      properties:
+        zoneId: { type: integer }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000, nullable: true }
+        operation: { $ref: "#/components/schemas/Operation" }
+        price: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
+        areaM2: { type: number, minimum: 10, maximum: 1000 }
+        rooms: { type: integer, minimum: 0, maximum: 20 }
+        bathrooms: { type: integer, minimum: 1, maximum: 10 }
+        floor: { type: integer, minimum: -2, maximum: 60, nullable: true }
+
+    ListingUpdate:
+      type: object
+      description: Igual que ListingInput pero con todos los campos opcionales (al menos uno)
+      properties:
+        zoneId: { type: integer }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000, nullable: true }
+        operation: { $ref: "#/components/schemas/Operation" }
+        price: { type: number }
+        areaM2: { type: number }
+        rooms: { type: integer }
+        bathrooms: { type: integer }
+        floor: { type: integer, nullable: true }
+
+    Review:
       type: object
       properties:
-        id:
-          type: integer
-        projectId:
-          type: integer
-        title:
+        id: { type: integer }
+        zoneId: { type: integer }
+        userId: { type: integer }
+        authorName:
           type: string
-        completed:
-          type: boolean
-        priority:
-          $ref: "#/components/schemas/Priority"
-        dueDate:
-          type: string
-          format: date
-          nullable: true
-        tags:
-          type: array
-          items:
-            $ref: "#/components/schemas/Tag"
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+          description: Nombre visible del autor; nunca se expone su email
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }

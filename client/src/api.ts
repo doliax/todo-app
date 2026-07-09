@@ -1,4 +1,4 @@
-import type { Priority, Project, Subtask, Tag, Task, User } from "./types";
+import type { Listing, Operation, Review, User, Zone, ZoneDetail } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -10,21 +10,29 @@ export class ApiError extends Error {
   }
 }
 
-export interface IntegrationsStatus {
-  airtable: { configured: boolean };
-}
+export type ListingSort = "createdAt" | "price" | "pricePerM2" | "areaM2";
 
-export interface AirtableExportResult {
-  exported: number;
-}
-
-export interface TaskFilters {
+export interface ListingSearchFilters {
+  zoneId?: number;
+  operation?: Operation;
+  minPrice?: number;
+  maxPrice?: number;
+  minRooms?: number;
   q?: string;
-  completed?: boolean;
-  priority?: Priority;
-  tag?: string;
-  sort?: "createdAt" | "dueDate" | "priority" | "title";
+  sort?: ListingSort;
   order?: "asc" | "desc";
+}
+
+export interface ListingInput {
+  zoneId: number;
+  title: string;
+  description?: string | null;
+  operation: Operation;
+  price: number;
+  areaM2: number;
+  rooms: number;
+  bathrooms: number;
+  floor?: number | null;
 }
 
 async function handle<T>(res: Response): Promise<T> {
@@ -80,99 +88,61 @@ export const api = {
     },
   },
 
-  projects: {
-    async list(): Promise<Project[]> {
-      return handle<Project[]>(await fetch("/api/projects", { credentials: "include" }));
+  zones: {
+    async list(): Promise<Zone[]> {
+      return handle<Zone[]>(await fetch("/api/zones", { credentials: "include" }));
     },
 
-    async create(name: string): Promise<Project> {
-      return handle<Project>(await jsonRequest("/api/projects", "POST", { name }));
+    async get(id: number): Promise<ZoneDetail> {
+      return handle<ZoneDetail>(await fetch(`/api/zones/${id}`, { credentials: "include" }));
     },
 
-    async remove(id: number): Promise<void> {
-      return handle<void>(await jsonRequest(`/api/projects/${id}`, "DELETE"));
+    async reviews(id: number): Promise<Review[]> {
+      return handle<Review[]>(
+        await fetch(`/api/zones/${id}/reviews`, { credentials: "include" }),
+      );
     },
   },
 
-  tasks: {
-    async list(projectId: number, filters: TaskFilters = {}): Promise<Task[]> {
-      const qs = buildQuery({ projectId, ...filters });
-      return handle<Task[]>(await fetch(`/api/tasks${qs}`, { credentials: "include" }));
-    },
-
-    async create(
-      projectId: number,
-      title: string,
-      extra: { priority?: Priority; dueDate?: string | null; tagNames?: string[] } = {},
-    ): Promise<Task> {
-      return handle<Task>(await jsonRequest("/api/tasks", "POST", { projectId, title, ...extra }));
+  reviews: {
+    async create(zoneId: number, rating: number, comment: string): Promise<Review> {
+      return handle<Review>(
+        await jsonRequest(`/api/zones/${zoneId}/reviews`, "POST", { rating, comment }),
+      );
     },
 
     async update(
       id: number,
-      updates: Partial<Pick<Task, "title" | "completed" | "priority" | "dueDate">> & {
-        tagNames?: string[];
-      },
-    ): Promise<Task> {
-      return handle<Task>(await jsonRequest(`/api/tasks/${id}`, "PATCH", updates));
+      updates: Partial<Pick<Review, "rating" | "comment">>,
+    ): Promise<Review> {
+      return handle<Review>(await jsonRequest(`/api/reviews/${id}`, "PATCH", updates));
     },
 
     async remove(id: number): Promise<void> {
-      return handle<void>(await jsonRequest(`/api/tasks/${id}`, "DELETE"));
+      return handle<void>(await jsonRequest(`/api/reviews/${id}`, "DELETE"));
     },
   },
 
-  subtasks: {
-    async list(taskId: number): Promise<Subtask[]> {
-      return handle<Subtask[]>(
-        await fetch(`/api/tasks/${taskId}/subtasks`, { credentials: "include" }),
-      );
+  listings: {
+    async search(filters: ListingSearchFilters = {}): Promise<Listing[]> {
+      const qs = buildQuery({ ...filters });
+      return handle<Listing[]>(await fetch(`/api/listings${qs}`, { credentials: "include" }));
     },
 
-    async create(taskId: number, title: string): Promise<Subtask> {
-      return handle<Subtask>(await jsonRequest(`/api/tasks/${taskId}/subtasks`, "POST", { title }));
+    async get(id: number): Promise<Listing> {
+      return handle<Listing>(await fetch(`/api/listings/${id}`, { credentials: "include" }));
     },
 
-    async update(
-      taskId: number,
-      id: number,
-      updates: Partial<Pick<Subtask, "title" | "completed">>,
-    ): Promise<Subtask> {
-      return handle<Subtask>(
-        await jsonRequest(`/api/tasks/${taskId}/subtasks/${id}`, "PATCH", updates),
-      );
+    async create(input: ListingInput): Promise<Listing> {
+      return handle<Listing>(await jsonRequest("/api/listings", "POST", input));
     },
 
-    async remove(taskId: number, id: number): Promise<void> {
-      return handle<void>(await jsonRequest(`/api/tasks/${taskId}/subtasks/${id}`, "DELETE"));
-    },
-  },
-
-  integrations: {
-    async status(): Promise<IntegrationsStatus> {
-      return handle<IntegrationsStatus>(
-        await fetch("/api/integrations", { credentials: "include" }),
-      );
-    },
-
-    async exportToAirtable(projectId: number): Promise<AirtableExportResult> {
-      return handle<AirtableExportResult>(
-        await jsonRequest(`/api/integrations/airtable/projects/${projectId}/export`, "POST"),
-      );
-    },
-  },
-
-  tags: {
-    async list(): Promise<Tag[]> {
-      return handle<Tag[]>(await fetch("/api/tags", { credentials: "include" }));
-    },
-
-    async create(name: string, color?: string): Promise<Tag> {
-      return handle<Tag>(await jsonRequest("/api/tags", "POST", { name, color }));
+    async update(id: number, updates: Partial<ListingInput>): Promise<Listing> {
+      return handle<Listing>(await jsonRequest(`/api/listings/${id}`, "PATCH", updates));
     },
 
     async remove(id: number): Promise<void> {
-      return handle<void>(await jsonRequest(`/api/tags/${id}`, "DELETE"));
+      return handle<void>(await jsonRequest(`/api/listings/${id}`, "DELETE"));
     },
   },
 };

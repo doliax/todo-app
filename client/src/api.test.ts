@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError } from "./api";
 
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 describe("api", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
@@ -12,10 +19,7 @@ describe("api", () => {
 
   it("parses a successful JSON response", async () => {
     vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ id: 1, email: "a@b.com", displayName: "A" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+      jsonResponse({ id: 1, email: "a@b.com", displayName: "A" }),
     );
 
     const user = await api.auth.me();
@@ -29,64 +33,93 @@ describe("api", () => {
 
   it("throws ApiError with the server message on failure", async () => {
     vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ error: "Credenciales inválidas" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      }),
+      jsonResponse({ error: "Credenciales inválidas" }, 401),
     );
 
     await expect(api.auth.login("a@b.com", "bad")).rejects.toThrow(ApiError);
   });
 
-  it("consulta el estado de las integraciones", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ airtable: { configured: true } }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+  it("lista las zonas con credenciales", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse([{ id: 1, name: "Russafa" }]));
 
-    const status = await api.integrations.status();
-    expect(status.airtable.configured).toBe(true);
+    const zones = await api.zones.list();
+    expect(zones).toHaveLength(1);
     expect(fetch).toHaveBeenCalledWith(
-      "/api/integrations",
+      "/api/zones",
       expect.objectContaining({ credentials: "include" }),
     );
   });
 
-  it("exporta un proyecto a Airtable con POST", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ exported: 3 }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+  it("construye la query de búsqueda omitiendo filtros vacíos", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse([]));
 
-    const result = await api.integrations.exportToAirtable(7);
-    expect(result).toEqual({ exported: 3 });
+    await api.listings.search({
+      zoneId: 3,
+      operation: "venta",
+      minPrice: undefined,
+      minRooms: 2,
+      sort: "price",
+      order: "asc",
+    });
+
     expect(fetch).toHaveBeenCalledWith(
-      "/api/integrations/airtable/projects/7/export",
-      expect.objectContaining({ method: "POST", credentials: "include" }),
+      "/api/listings?zoneId=3&operation=venta&minRooms=2&sort=price&order=asc",
+      expect.objectContaining({ credentials: "include" }),
     );
   });
 
-  it("sends credentials and a JSON body on tasks.create", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ id: 1, title: "Test", completed: false }), {
-        status: 201,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
+  it("publica un anuncio con POST y body JSON", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ id: 9 }, 201));
 
-    await api.tasks.create(5, "Test");
+    await api.listings.create({
+      zoneId: 1,
+      title: "Piso de prueba",
+      operation: "alquiler",
+      price: 900,
+      areaM2: 70,
+      rooms: 2,
+      bathrooms: 1,
+    });
 
     expect(fetch).toHaveBeenCalledWith(
-      "/api/tasks",
+      "/api/listings",
       expect.objectContaining({
         method: "POST",
         credentials: "include",
-        body: JSON.stringify({ projectId: 5, title: "Test" }),
+        body: JSON.stringify({
+          zoneId: 1,
+          title: "Piso de prueba",
+          operation: "alquiler",
+          price: 900,
+          areaM2: 70,
+          rooms: 2,
+          bathrooms: 1,
+        }),
       }),
+    );
+  });
+
+  it("crea una opinión sobre una zona", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ id: 4, rating: 5 }, 201));
+
+    const review = await api.reviews.create(7, 5, "Genial");
+    expect(review).toEqual({ id: 4, rating: 5 });
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/zones/7/reviews",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ rating: 5, comment: "Genial" }),
+      }),
+    );
+  });
+
+  it("elimina una opinión con DELETE", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 204 }));
+
+    await api.reviews.remove(4);
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/reviews/4",
+      expect.objectContaining({ method: "DELETE", credentials: "include" }),
     );
   });
 });
