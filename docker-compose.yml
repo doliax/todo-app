@@ -14,7 +14,7 @@ services:
       CORS_ORIGIN: http://localhost:3000
       COOKIE_SECRET: ${COOKIE_SECRET:?Define COOKIE_SECRET (mínimo 16 caracteres) en tu entorno o en un archivo .env antes de levantar el contenedor}
     volumes:
-      - todo-data:/app/server/data
+      - pisos-data:/app/server/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -24,4 +24,4 @@ services:
       retries: 3
 
 volumes:
-  todo-data:
+  pisos-data:

@@ -13,10 +13,9 @@ import { requireAuth } from "./middleware/requireAuth.js";
 import { loadOpenApiDocument } from "./openapi/index.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { healthRoutes } from "./routes/healthRoutes.js";
-import { integrationRoutes } from "./routes/integrationRoutes.js";
-import { projectRoutes } from "./routes/projectRoutes.js";
-import { tagRoutes } from "./routes/tagRoutes.js";
-import { taskRoutes } from "./routes/taskRoutes.js";
+import { listingRoutes } from "./routes/listingRoutes.js";
+import { reviewRoutes } from "./routes/reviewRoutes.js";
+import { zoneRoutes } from "./routes/zoneRoutes.js";
 import { logger } from "./utils/logger.js";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -41,10 +40,9 @@ export function createApp(): Express {
 
   app.use("/health", healthRoutes);
   app.use("/api/auth", authRoutes);
-  app.use("/api/projects", requireAuth, projectRoutes);
-  app.use("/api/tasks", requireAuth, taskRoutes);
-  app.use("/api/tags", requireAuth, tagRoutes);
-  app.use("/api/integrations", requireAuth, integrationRoutes);
+  app.use("/api/zones", requireAuth, zoneRoutes);
+  app.use("/api/listings", requireAuth, listingRoutes);
+  app.use("/api/reviews", requireAuth, reviewRoutes);
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(loadOpenApiDocument()));
   app.use(express.static(publicDir));
 

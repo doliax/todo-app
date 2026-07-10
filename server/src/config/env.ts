@@ -7,7 +7,7 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().positive().default(3000),
-    DB_PATH: z.string().default("data/tasks.db"),
+    DB_PATH: z.string().default("data/pisos.db"),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
@@ -20,11 +20,6 @@ const envSchema = z
       .int()
       .positive()
       .default(7 * 24 * 60 * 60 * 1000),
-    // Integración opcional con Airtable: si TOKEN y BASE_ID están presentes,
-    // se habilita la exportación de proyectos (POST /api/integrations/airtable/...).
-    AIRTABLE_TOKEN: z.string().min(1).optional(),
-    AIRTABLE_BASE_ID: z.string().min(1).optional(),
-    AIRTABLE_TABLE: z.string().min(1).default("Tasks"),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV !== "production") return;

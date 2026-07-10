@@ -26,7 +26,7 @@ FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
-    DB_PATH=/app/server/data/tasks.db
+    DB_PATH=/app/server/data/pisos.db
 
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=prod-deps /app/node_modules ./node_modules

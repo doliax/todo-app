@@ -12,7 +12,8 @@ export function AuthScreen() {
   return html`
     <main class="auth-screen">
       <div class="auth-card">
-        <h1 id="main-heading">Tareas</h1>
+        <h1 id="main-heading">Pisos València</h1>
+        <p class="auth-tagline">Busca piso por zonas, compara precios y lee opiniones reales.</p>
         ${mode === "login"
           ? html`<${LoginForm} onSwitch=${() => setMode("register")} />`
           : html`<${RegisterForm} onSwitch=${() => setMode("login")} />`}
