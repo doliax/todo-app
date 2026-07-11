@@ -4,7 +4,12 @@ import { listingService } from "../services/listingService.js";
 
 export const listingController = {
   search(req: Request, res: Response): void {
-    res.json(listingService.searchListings(req.query as ListingFilters));
+    const filters = req.query as ListingFilters;
+    const listings = listingService.searchListings(filters);
+    if (filters.limit !== undefined) {
+      res.set("X-Total-Count", String(listingService.countListings(filters)));
+    }
+    res.json(listings);
   },
 
   get(req: Request, res: Response, next: NextFunction): void {

@@ -16,10 +16,21 @@ import type { Operation } from "../types";
 
 const html = htm.bind(h);
 
-function reload() {
-  loadListings().catch((err: unknown) => {
+let reloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+function reloadNow() {
+  if (reloadTimer) clearTimeout(reloadTimer);
+  reloadTimer = undefined;
+  loadListings({ reset: true }).catch((err: unknown) => {
     showToast(err instanceof ApiError ? err.message : "No se pudo buscar", "error");
   });
+}
+
+// Solo para los campos que se escriben (texto y precios): agrupa el tecleo en
+// una petición. Los selects y el toggle de orden reaccionan al instante.
+function scheduleReload() {
+  if (reloadTimer) clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(reloadNow, 250);
 }
 
 export function FilterBar() {
@@ -32,7 +43,7 @@ export function FilterBar() {
         value=${searchQuery.value}
         onInput=${(e: InputEvent) => {
           searchQuery.value = (e.target as HTMLInputElement).value;
-          reload();
+          scheduleReload();
         }}
       />
       <select
@@ -40,7 +51,7 @@ export function FilterBar() {
         value=${operationFilter.value}
         onChange=${(e: Event) => {
           operationFilter.value = (e.target as HTMLSelectElement).value as Operation | "";
-          reload();
+          reloadNow();
         }}
       >
         <option value="">Venta y alquiler</option>
@@ -49,24 +60,24 @@ export function FilterBar() {
       </select>
       <input
         type="number"
-        min="0"
+        min="1"
         aria-label="Precio mínimo"
         placeholder="Precio mín."
         value=${minPriceFilter.value}
         onInput=${(e: InputEvent) => {
           minPriceFilter.value = (e.target as HTMLInputElement).value;
-          reload();
+          scheduleReload();
         }}
       />
       <input
         type="number"
-        min="0"
+        min="1"
         aria-label="Precio máximo"
         placeholder="Precio máx."
         value=${maxPriceFilter.value}
         onInput=${(e: InputEvent) => {
           maxPriceFilter.value = (e.target as HTMLInputElement).value;
-          reload();
+          scheduleReload();
         }}
       />
       <select
@@ -74,7 +85,7 @@ export function FilterBar() {
         value=${minRoomsFilter.value}
         onChange=${(e: Event) => {
           minRoomsFilter.value = (e.target as HTMLSelectElement).value;
-          reload();
+          reloadNow();
         }}
       >
         <option value="">Cualquier tamaño</option>
@@ -88,7 +99,7 @@ export function FilterBar() {
         value=${sortBy.value}
         onChange=${(e: Event) => {
           sortBy.value = (e.target as HTMLSelectElement).value as ListingSort;
-          reload();
+          reloadNow();
         }}
       >
         <option value="createdAt">Más recientes</option>
@@ -103,7 +114,7 @@ export function FilterBar() {
         title=${sortOrder.value === "asc" ? "Ascendente" : "Descendente"}
         onClick=${() => {
           sortOrder.value = sortOrder.value === "asc" ? "desc" : "asc";
-          reload();
+          reloadNow();
         }}
       >
         ${sortOrder.value === "asc" ? "↑" : "↓"}

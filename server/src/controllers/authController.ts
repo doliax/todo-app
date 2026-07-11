@@ -14,10 +14,10 @@ function setSessionCookie(res: Response, token: string, expiresAt: string): void
 }
 
 export const authController = {
-  register(req: Request, res: Response, next: NextFunction): void {
+  async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email, password, displayName } = req.body;
-      const { user, token, expiresAt } = authService.register(email, password, displayName);
+      const { user, token, expiresAt } = await authService.register(email, password, displayName);
       setSessionCookie(res, token, expiresAt);
       res.status(201).json(user);
     } catch (err) {
@@ -25,10 +25,10 @@ export const authController = {
     }
   },
 
-  login(req: Request, res: Response, next: NextFunction): void {
+  async login(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email, password } = req.body;
-      const { user, token, expiresAt } = authService.login(email, password);
+      const { user, token, expiresAt } = await authService.login(email, password);
       setSessionCookie(res, token, expiresAt);
       res.json(user);
     } catch (err) {

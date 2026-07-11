@@ -56,8 +56,8 @@ export function ListingDetailPanel() {
   async function remove() {
     try {
       await api.listings.remove(listing!.id);
-      removeListing(listing!.id);
       closeListingDetail();
+      await removeListing(listing!.id);
       await refreshZoneData();
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : "No se pudo eliminar el anuncio", "error");

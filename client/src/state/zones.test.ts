@@ -27,7 +27,7 @@ describe("state/zones", () => {
     selectedZoneId.value = null;
     zoneDetail.value = null;
     reviews.value = [];
-    vi.mocked(api.listings.search).mockResolvedValue([]);
+    vi.mocked(api.listings.search).mockResolvedValue({ items: [], total: 0 });
     vi.mocked(api.zones.get).mockResolvedValue(detail);
     vi.mocked(api.zones.reviews).mockResolvedValue([]);
   });
@@ -40,7 +40,10 @@ describe("state/zones", () => {
     expect(zoneDetail.value).toEqual(detail);
     expect(api.zones.get).toHaveBeenCalledWith(1);
     expect(api.zones.reviews).toHaveBeenCalledWith(1);
-    expect(api.listings.search).toHaveBeenCalledWith(expect.objectContaining({ zoneId: 1 }));
+    expect(api.listings.search).toHaveBeenCalledWith(
+      expect.objectContaining({ zoneId: 1 }),
+      expect.any(AbortSignal),
+    );
   });
 
   it("al volver a 'todas las zonas' limpia detalle y opiniones y recarga anuncios", async () => {
@@ -52,6 +55,7 @@ describe("state/zones", () => {
     expect(reviews.value).toEqual([]);
     expect(api.listings.search).toHaveBeenLastCalledWith(
       expect.objectContaining({ zoneId: undefined }),
+      expect.any(AbortSignal),
     );
   });
 

@@ -1,4 +1,4 @@
-import { compareSync, hashSync } from "bcryptjs";
+import { compare, hash } from "bcryptjs";
 import { env } from "../config/env.js";
 import { ConflictError, UnauthorizedError } from "../errors/AppError.js";
 import type { User } from "../models/user.js";
@@ -22,23 +22,23 @@ function issueSession(userId: number): { token: string; expiresAt: string } {
 }
 
 export const authService = {
-  register(email: string, password: string, displayName: string): AuthResult {
+  async register(email: string, password: string, displayName: string): Promise<AuthResult> {
     if (userRepository.findByEmail(email)) {
       throw new ConflictError("Ya existe una cuenta con ese email");
     }
 
     const user = userRepository.create({
       email,
-      passwordHash: hashSync(password, SALT_ROUNDS),
+      passwordHash: await hash(password, SALT_ROUNDS),
       displayName,
     });
 
     return { user, ...issueSession(user.id) };
   },
 
-  login(email: string, password: string): AuthResult {
+  async login(email: string, password: string): Promise<AuthResult> {
     const found = userRepository.findByEmail(email);
-    if (!found || !compareSync(password, found.passwordHash)) {
+    if (!found || !(await compare(password, found.passwordHash))) {
       throw new UnauthorizedError("Credenciales inválidas");
     }
 

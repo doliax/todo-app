@@ -71,6 +71,8 @@ Definidas y validadas en `server/src/config/env.ts` (todas tienen default en des
 | `DB_PATH` | `data/pisos.db` | Fichero SQLite (`:memory:` en tests) |
 | `COOKIE_SECRET` | *(solo dev)* | Firma las cookies de sesión — **obligatorio en producción** |
 | `CORS_ORIGIN` | `*` | Origen permitido — **debe ser concreto en producción** |
+| `AUTH_RATE_LIMIT_WINDOW_MS` | `900000` (15 min) | Ventana del límite reforzado de login/registro |
+| `AUTH_RATE_LIMIT_MAX` | `10` | Peticiones máximas por IP a login/registro en esa ventana |
 
 ## Docker
 

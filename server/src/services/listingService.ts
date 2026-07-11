@@ -1,21 +1,17 @@
 import { NotFoundError } from "../errors/AppError.js";
-import type { Listing, ListingRecord } from "../models/listing.js";
+import type { ListingResponse } from "@pisos-valencia/contracts";
+import type { ListingRecord } from "../models/listing.js";
 import {
   listingRepository,
   type CreateListingInput,
   type ListingFilters,
   type UpdateListingInput,
 } from "../repositories/listingRepository.js";
-import { analyzePrice, referencePriceFor, type PriceAnalysis } from "./priceAnalysis.js";
+import { analyzePrice, referencePriceFor } from "./priceAnalysis.js";
 import { zoneService } from "./zoneService.js";
 
 /** Forma pública de un anuncio: datos + zona + anunciante + veredicto de precio. */
-export interface ListingResponse extends Listing {
-  zoneName: string;
-  zoneDistrict: string;
-  ownerName: string;
-  analysis: PriceAnalysis;
-}
+export type { ListingResponse } from "@pisos-valencia/contracts";
 
 function toResponse(record: ListingRecord): ListingResponse {
   const { zoneSaleRefPriceM2, zoneRentRefPriceM2, ...listing } = record;
@@ -39,6 +35,10 @@ function getOwnedListing(id: number, userId: number): ListingRecord {
 export const listingService = {
   searchListings(filters: ListingFilters = {}): ListingResponse[] {
     return listingRepository.search(filters).map(toResponse);
+  },
+
+  countListings(filters: ListingFilters = {}): number {
+    return listingRepository.count(filters);
   },
 
   getListing(id: number): ListingResponse {

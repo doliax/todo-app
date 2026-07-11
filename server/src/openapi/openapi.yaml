@@ -215,9 +215,21 @@ paths:
         - name: order
           in: query
           schema: { type: string, enum: [asc, desc] }
+        - name: limit
+          in: query
+          description: Máximo de resultados (1–100). Activa la paginación.
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: offset
+          in: query
+          description: Número de resultados que se omiten antes de la página actual.
+          schema: { type: integer, minimum: 0 }
       responses:
         "200":
           description: Anuncios que cumplen los filtros
+          headers:
+            X-Total-Count:
+              description: Total de anuncios que cumplen los filtros cuando se envía `limit`.
+              schema: { type: integer }
           content:
             application/json:
               schema:

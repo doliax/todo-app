@@ -24,11 +24,11 @@ export async function selectZone(id: number | null): Promise<void> {
 
   if (id === null) {
     reviews.value = [];
-    await loadListings();
+    await loadListings({ reset: true });
     return;
   }
 
-  const [detail] = await Promise.all([api.zones.get(id), loadListings(), loadReviews(id)]);
+  const [detail] = await Promise.all([api.zones.get(id), loadListings({ reset: true }), loadReviews(id)]);
   zoneDetail.value = detail;
 }
 

@@ -18,7 +18,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   async function remove() {
     try {
       await api.listings.remove(listing.id);
-      removeListing(listing.id);
+      await removeListing(listing.id);
       await refreshZoneData();
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : "No se pudo eliminar el anuncio", "error");

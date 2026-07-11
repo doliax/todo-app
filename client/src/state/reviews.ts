@@ -19,6 +19,14 @@ export async function addReview(zoneId: number, rating: number, comment: string)
   reviews.value = [review, ...reviews.value];
 }
 
+export async function updateReview(
+  id: number,
+  updates: Partial<Pick<Review, "rating" | "comment">>,
+): Promise<void> {
+  const review = await api.reviews.update(id, updates);
+  reviews.value = reviews.value.map((current) => (current.id === id ? review : current));
+}
+
 export async function deleteReview(id: number): Promise<void> {
   await api.reviews.remove(id);
   reviews.value = reviews.value.filter((r) => r.id !== id);
