@@ -49,6 +49,8 @@ See `.claude/skills/run-pisos-app/SKILL.md` for one-time Playwright setup. The e
 
 **Tests (server):** `tests/unit/` covers services and the price analysis with mocked repositories; `tests/integration/` hits real endpoints via supertest with an in-memory DB (zones are re-seeded by migrations on every boot; `resetDb` deliberately doesn't delete them). `tests/helpers/` provides `registerAndLogin` (returns an authenticated agent) and `resetDb` — use them rather than reimplementing setup.
 
+**Shared contracts:** the `contracts/` workspace (`@pisos-valencia/contracts`) holds the API types shared by server and client (`Operation`, `PriceAnalysis`, `ListingResponse`, search filters…). It is type-only — always `import type` from it; server models/services and `client/src/types.ts` re-export from there. Add new shared shapes in `contracts/src/index.ts` instead of duplicating interfaces. `AGENTS.md` is just a pointer to this file — don't duplicate guidance there.
+
 **Config:** all server env vars are defined and validated with zod in `server/src/config/env.ts` (defaults for everything in dev; production startup fails on default `COOKIE_SECRET` or wildcard `CORS_ORIGIN`). Add new env vars there, not via raw `process.env`.
 
 ## Constraints

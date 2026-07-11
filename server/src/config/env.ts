@@ -13,6 +13,8 @@ const envSchema = z
       .default("info"),
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+    AUTH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
+    AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     CORS_ORIGIN: z.string().default("*"),
     COOKIE_SECRET: z.string().min(16).default(DEV_ONLY_COOKIE_SECRET),
     SESSION_TTL_MS: z.coerce

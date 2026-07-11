@@ -5,7 +5,8 @@
   "description": "Buscador de pisos por zonas de València: API en TypeScript + frontend Vite",
   "workspaces": [
     "server",
-    "client"
+    "client",
+    "contracts"
   ],
   "scripts": {
     "dev:server": "npm run dev --workspace server",

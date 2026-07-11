@@ -1,4 +1,10 @@
-import type { Listing, Operation, Review, User, Zone, ZoneDetail } from "./types";
+import type {
+  ListingInput,
+  ListingSearchFilters,
+  ListingUpdate,
+  ReviewUpdate,
+} from "@pisos-valencia/contracts";
+import type { Listing, Review, User, Zone, ZoneDetail } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -10,29 +16,11 @@ export class ApiError extends Error {
   }
 }
 
-export type ListingSort = "createdAt" | "price" | "pricePerM2" | "areaM2";
+export type { ListingInput, ListingSearchFilters, ListingSort } from "@pisos-valencia/contracts";
 
-export interface ListingSearchFilters {
-  zoneId?: number;
-  operation?: Operation;
-  minPrice?: number;
-  maxPrice?: number;
-  minRooms?: number;
-  q?: string;
-  sort?: ListingSort;
-  order?: "asc" | "desc";
-}
-
-export interface ListingInput {
-  zoneId: number;
-  title: string;
-  description?: string | null;
-  operation: Operation;
-  price: number;
-  areaM2: number;
-  rooms: number;
-  bathrooms: number;
-  floor?: number | null;
+export interface ListingSearchResult {
+  items: Listing[];
+  total: number;
 }
 
 async function handle<T>(res: Response): Promise<T> {
@@ -111,10 +99,7 @@ export const api = {
       );
     },
 
-    async update(
-      id: number,
-      updates: Partial<Pick<Review, "rating" | "comment">>,
-    ): Promise<Review> {
+    async update(id: number, updates: ReviewUpdate): Promise<Review> {
       return handle<Review>(await jsonRequest(`/api/reviews/${id}`, "PATCH", updates));
     },
 
@@ -124,9 +109,14 @@ export const api = {
   },
 
   listings: {
-    async search(filters: ListingSearchFilters = {}): Promise<Listing[]> {
+    async search(
+      filters: ListingSearchFilters = {},
+      signal?: AbortSignal,
+    ): Promise<ListingSearchResult> {
       const qs = buildQuery({ ...filters });
-      return handle<Listing[]>(await fetch(`/api/listings${qs}`, { credentials: "include" }));
+      const res = await fetch(`/api/listings${qs}`, { credentials: "include", signal });
+      const items = await handle<Listing[]>(res);
+      return { items, total: Number(res.headers.get("x-total-count")) || items.length };
     },
 
     async get(id: number): Promise<Listing> {
@@ -137,7 +127,7 @@ export const api = {
       return handle<Listing>(await jsonRequest("/api/listings", "POST", input));
     },
 
-    async update(id: number, updates: Partial<ListingInput>): Promise<Listing> {
+    async update(id: number, updates: ListingUpdate): Promise<Listing> {
       return handle<Listing>(await jsonRequest(`/api/listings/${id}`, "PATCH", updates));
     },
 

@@ -1,4 +1,6 @@
-export type Operation = "venta" | "alquiler";
+import type { Operation } from "@pisos-valencia/contracts";
+
+export type { Operation } from "@pisos-valencia/contracts";
 
 export interface Listing {
   id: number;

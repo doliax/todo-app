@@ -23,13 +23,22 @@ const publicDir = join(currentDir, "..", "public");
 
 export function createApp(): Express {
   const app = express();
+  const authRateLimit = rateLimit({
+    windowMs: env.AUTH_RATE_LIMIT_WINDOW_MS,
+    limit: env.AUTH_RATE_LIMIT_MAX,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
 
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+  app.use(
+    cors({ origin: env.CORS_ORIGIN, credentials: true, exposedHeaders: ["X-Total-Count"] }),
+  );
   app.use(express.json());
   app.use(cookieParser(env.COOKIE_SECRET));
   app.use(pinoHttp({ logger, autoLogging: env.NODE_ENV !== "test" }));
   app.use(
+    "/api",
     rateLimit({
       windowMs: env.RATE_LIMIT_WINDOW_MS,
       limit: env.RATE_LIMIT_MAX,
@@ -37,6 +46,8 @@ export function createApp(): Express {
       legacyHeaders: false,
     }),
   );
+  app.use("/api/auth/login", authRateLimit);
+  app.use("/api/auth/register", authRateLimit);
 
   app.use("/health", healthRoutes);
   app.use("/api/auth", authRoutes);

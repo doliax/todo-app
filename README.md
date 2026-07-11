@@ -176,7 +176,9 @@ Definidas y validadas con zod en `server/src/config/env.ts`:
 | `DB_PATH` | `data/pisos.db` | Ruta del fichero SQLite (`:memory:` en tests) |
 | `LOG_LEVEL` | `info` | Nivel de logging (pino) |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Ventana del rate limiter |
-| `RATE_LIMIT_MAX` | `100` | Peticiones máximas por ventana e IP |
+| `RATE_LIMIT_MAX` | `100` | Peticiones máximas por ventana e IP para la API general |
+| `AUTH_RATE_LIMIT_WINDOW_MS` | `900000` (15 min) | Ventana del límite reforzado de autenticación |
+| `AUTH_RATE_LIMIT_MAX` | `10` | Peticiones máximas por IP a login y registro dentro de la ventana |
 | `CORS_ORIGIN` | `*` | Origen permitido por CORS — **rechazado en `NODE_ENV=production`** (incompatible con cookies de sesión); especifica un origen concreto |
 | `COOKIE_SECRET` | *(valor de desarrollo, inseguro)* | Firma las cookies de sesión — **obligatorio sobrescribirlo en producción** (mínimo 16 caracteres); el arranque falla si sigue siendo el valor por defecto |
 | `SESSION_TTL_MS` | `604800000` (7 días) | Duración de una sesión desde el login |

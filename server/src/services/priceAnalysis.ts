@@ -1,19 +1,7 @@
-import type { Operation } from "../models/listing.js";
+import type { Operation, PriceAnalysis, PriceVerdict } from "@pisos-valencia/contracts";
 
-export type PriceVerdict = "por_debajo" | "en_mercado" | "por_encima" | "muy_por_encima";
+export type { PriceAnalysis, PriceVerdict } from "@pisos-valencia/contracts";
 
-export interface PriceAnalysis {
-  /** €/m² del anuncio (venta) o €/m²/mes (alquiler). */
-  pricePerM2: number;
-  /** Precio de referencia de la zona para la misma operación. */
-  referencePriceM2: number;
-  /** Desviación porcentual respecto a la referencia (positiva = más caro). */
-  deviationPct: number;
-  verdict: PriceVerdict;
-  label: string;
-}
-
-// Umbrales de desviación (%) sobre el precio de referencia de la zona.
 const BELOW_MARKET_PCT = -10;
 const ABOVE_MARKET_PCT = 10;
 const FAR_ABOVE_MARKET_PCT = 25;
