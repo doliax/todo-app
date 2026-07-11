@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Pisos València — multi-user flat-search app for València by zone (barrio): npm-workspaces monorepo with `server/` (Express + TypeScript REST API, SQLite via `node:sqlite`) and `client/` (Vite + Preact/htm frontend, built into `server/public/`). Users browse 16 seeded zones with reference €/m² prices, publish listings that get an automatic price verdict against their zone, and leave per-zone reviews. Requires Node.js ≥ 22.5. README.md (in Spanish) documents features, env vars, and the reasoning behind each design decision.
+Pisos València — multi-user flat-search app for València by zone (barrio): npm-workspaces monorepo with `server/` (Express + TypeScript REST API, SQLite via `node:sqlite`) and `client/` (Vite + Preact/htm frontend, built into `server/public/`). Users browse 16 seeded zones with reference €/m² prices, publish listings that get an automatic price verdict against their zone, and leave per-zone reviews. Requires Node.js ≥ 22.5. README.md (in Spanish) is a deliberately concise public-facing overview (features, setup, API summary, env vars); the reasoning behind design decisions lives here and in code comments — keep the README short when updating it.
 
 ## Commands
 
