@@ -6,6 +6,7 @@ import {
   maxPriceFilter,
   minPriceFilter,
   minRoomsFilter,
+  onlyMineFilter,
   operationFilter,
   searchQuery,
   sortBy,
@@ -107,6 +108,17 @@ export function FilterBar() {
         <option value="pricePerM2">€/m²</option>
         <option value="areaM2">Superficie</option>
       </select>
+      <button
+        type="button"
+        class="filter-toggle ${onlyMineFilter.value ? "active" : ""}"
+        aria-pressed=${onlyMineFilter.value}
+        onClick=${() => {
+          onlyMineFilter.value = !onlyMineFilter.value;
+          reloadNow();
+        }}
+      >
+        Mis anuncios
+      </button>
       <button
         type="button"
         class="sort-order-toggle"

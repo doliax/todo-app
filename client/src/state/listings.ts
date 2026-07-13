@@ -32,6 +32,7 @@ export const minPriceFilter = signal("");
 export const maxPriceFilter = signal("");
 export const minRoomsFilter = signal("");
 export const searchQuery = signal("");
+export const onlyMineFilter = signal(false);
 export const sortBy = signal<ListingSort>("createdAt");
 export const sortOrder = signal<"asc" | "desc">("desc");
 
@@ -62,6 +63,7 @@ export async function loadListings(options: { page?: number; reset?: boolean } =
         maxPrice: asPositiveNumber(maxPriceFilter.value),
         minRooms: asNonNegativeInteger(minRoomsFilter.value),
         q: searchQuery.value || undefined,
+        mine: onlyMineFilter.value || undefined,
         sort: sortBy.value,
         order: sortOrder.value,
         limit: LISTINGS_PER_PAGE,

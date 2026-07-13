@@ -8,6 +8,7 @@ import { listingService } from "../../src/services/listingService.js";
 vi.mock("../../src/repositories/listingRepository.js", () => ({
   listingRepository: {
     search: vi.fn(),
+    count: vi.fn(),
     findById: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -65,7 +66,7 @@ describe("listingService", () => {
   it("adjunta el análisis de precio a cada resultado de búsqueda", () => {
     vi.mocked(listingRepository.search).mockReturnValue([record]);
 
-    const [listing] = listingService.searchListings({ zoneId: 2 });
+    const [listing] = listingService.searchListings({ zoneId: 2 }, 7);
 
     expect(listing!.analysis).toMatchObject({
       pricePerM2: 3000,
@@ -76,10 +77,21 @@ describe("listingService", () => {
     expect(listingRepository.search).toHaveBeenCalledWith({ zoneId: 2 });
   });
 
+  it("traduce el filtro 'mine' al ownerId del usuario autenticado", () => {
+    vi.mocked(listingRepository.search).mockReturnValue([]);
+    vi.mocked(listingRepository.count).mockReturnValue(0);
+
+    listingService.searchListings({ mine: true, operation: "venta" }, 7);
+    expect(listingRepository.search).toHaveBeenCalledWith({ operation: "venta", ownerId: 7 });
+
+    listingService.countListings({ mine: true }, 7);
+    expect(listingRepository.count).toHaveBeenCalledWith({ ownerId: 7 });
+  });
+
   it("no expone los precios de referencia internos de la zona en la respuesta", () => {
     vi.mocked(listingRepository.search).mockReturnValue([record]);
 
-    const [listing] = listingService.searchListings();
+    const [listing] = listingService.searchListings({}, 7);
 
     expect(listing).not.toHaveProperty("zoneSaleRefPriceM2");
     expect(listing).not.toHaveProperty("zoneRentRefPriceM2");

@@ -2,7 +2,7 @@ import { h } from "preact";
 import { useEffect } from "preact/hooks";
 import htm from "htm";
 import { ApiError, api } from "../api";
-import { formatPrice, formatPricePerM2 } from "../format";
+import { formatLongDate, formatPrice, formatPricePerM2 } from "../format";
 import { currentUser } from "../state/auth";
 import { closeListingDetail, openListing, removeListing } from "../state/listings";
 import { refreshZoneData, selectZone } from "../state/zones";
@@ -19,14 +19,6 @@ function analysisText(a: PriceAnalysis): string {
   }
   const direction = a.deviationPct > 0 ? "por encima de" : "por debajo de";
   return `Sale a ${formatPricePerM2(a.pricePerM2)}, un ${Math.abs(a.deviationPct)}% ${direction} la referencia de la zona (${formatPricePerM2(a.referencePriceM2)}).`;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 }
 
 export function ListingDetailPanel() {
@@ -125,7 +117,7 @@ export function ListingDetailPanel() {
           </div>
           <div>
             <dt>Publicado</dt>
-            <dd>${formatDate(listing.createdAt)}</dd>
+            <dd>${formatLongDate(listing.createdAt)}</dd>
           </div>
         </dl>
 

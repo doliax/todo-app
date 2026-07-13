@@ -65,6 +65,11 @@ export const searchListingsSchema = z.object({
     maxPrice: z.coerce.number().positive().optional(),
     minRooms: z.coerce.number().int().min(0).optional(),
     q: z.string().trim().max(120).optional(),
+    // No usar z.coerce.boolean(): convierte "false" en true por ser string no vacío.
+    mine: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional(),
     sort: z.enum(["createdAt", "price", "pricePerM2", "areaM2"]).optional(),
     order: z.enum(["asc", "desc"]).optional(),
     limit: z.coerce.number().int().min(1).max(100).optional(),

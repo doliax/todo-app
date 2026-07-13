@@ -166,6 +166,22 @@ async function apiSmokeTest() {
     ? ok("GET /api/listings honors zoneId/operation/minPrice filters")
     : fail("GET /api/listings filters", JSON.stringify(filtered.map?.((l) => l.id)));
 
+  const pageRes = await fetch(`${BASE_URL}/api/listings?zoneId=${russafa.id}&limit=1&offset=0`, {
+    headers: userA.headers,
+  });
+  const pageItems = await pageRes.json();
+  pageItems.length === 1 && pageRes.headers.get("x-total-count") === "2"
+    ? ok("GET /api/listings honors limit/offset and reports the total in X-Total-Count")
+    : fail(
+        "Pagination",
+        `items=${Array.isArray(pageItems) ? pageItems.length : "?"}, total=${pageRes.headers.get("x-total-count")}`,
+      );
+
+  const mineRes = await fetch(`${BASE_URL}/api/listings?mine=true`, { headers: userA.headers }).then((r) => r.json());
+  Array.isArray(mineRes) && mineRes.length === 2 && mineRes.every((l) => l.ownerName === "Driver a")
+    ? ok("GET /api/listings?mine=true returns only the caller's listings")
+    : fail("mine=true filter", JSON.stringify(mineRes.map?.((l) => l.ownerName)));
+
   const detailAfter = await fetch(`${BASE_URL}/api/zones/${russafa.id}`, { headers: userA.headers }).then((r) => r.json());
   detailAfter.market.venta?.count === 2
     ? ok("Zone detail aggregates the real average price of its listings")

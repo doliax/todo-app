@@ -176,6 +176,26 @@ describe("API /api/listings", () => {
     expect(res.status).toBe(400);
   });
 
+  it("mine=true devuelve solo los anuncios del usuario autenticado", async () => {
+    const { agent: agentA } = await registerAndLogin(app);
+    const zone = await getZone(agentA);
+    await agentA.post("/api/listings").send(ventaListing(zone.id, { title: "Piso de A" }));
+
+    const { agent: agentB } = await registerAndLogin(app);
+    await agentB.post("/api/listings").send(ventaListing(zone.id, { title: "Piso de B" }));
+
+    const mine = await agentB.get("/api/listings?mine=true");
+    expect(mine.status).toBe(200);
+    expect(mine.body).toHaveLength(1);
+    expect(mine.body[0].title).toBe("Piso de B");
+
+    const all = await agentB.get("/api/listings");
+    expect(all.body).toHaveLength(2);
+
+    const invalid = await agentB.get("/api/listings?mine=yes");
+    expect(invalid.status).toBe(400);
+  });
+
   it("permite leer anuncios de otros usuarios (es un buscador)", async () => {
     const { agent: agentA } = await registerAndLogin(app);
     const zone = await getZone(agentA);
