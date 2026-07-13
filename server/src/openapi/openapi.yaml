@@ -209,6 +209,10 @@ paths:
         - { name: maxPrice, in: query, schema: { type: number } }
         - { name: minRooms, in: query, schema: { type: integer } }
         - { name: q, in: query, schema: { type: string }, description: Búsqueda en el título }
+        - name: mine
+          in: query
+          description: Solo los anuncios publicados por el usuario autenticado.
+          schema: { type: boolean }
         - name: sort
           in: query
           schema: { type: string, enum: [createdAt, price, pricePerM2, areaM2] }

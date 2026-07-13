@@ -1,13 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
-import type { ListingFilters } from "../repositories/listingRepository.js";
+import type { ListingSearchFilters } from "@pisos-valencia/contracts";
 import { listingService } from "../services/listingService.js";
 
 export const listingController = {
   search(req: Request, res: Response): void {
-    const filters = req.query as ListingFilters;
-    const listings = listingService.searchListings(filters);
+    const filters = req.query as ListingSearchFilters;
+    const userId = req.user!.id;
+    const listings = listingService.searchListings(filters, userId);
     if (filters.limit !== undefined) {
-      res.set("X-Total-Count", String(listingService.countListings(filters)));
+      res.set("X-Total-Count", String(listingService.countListings(filters, userId)));
     }
     res.json(listings);
   },

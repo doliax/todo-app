@@ -688,6 +688,30 @@ h1 {
   color: var(--accent);
 }
 
+.filter-toggle {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.filter-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.filter-toggle.active {
+  background: var(--accent-gradient);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--glow-accent);
+}
+
 .listing-form {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

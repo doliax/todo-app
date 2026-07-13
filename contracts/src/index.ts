@@ -84,6 +84,8 @@ export interface ListingSearchFilters {
   maxPrice?: number;
   minRooms?: number;
   q?: string;
+  /** Solo los anuncios del usuario autenticado. */
+  mine?: boolean;
   sort?: ListingSort;
   order?: "asc" | "desc";
   limit?: number;

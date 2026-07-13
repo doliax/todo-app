@@ -1,14 +1,8 @@
-export interface Review {
-  id: number;
-  zoneId: number;
-  userId: number;
-  /** Nombre visible del autor (join con users); nunca se expone su email. */
-  authorName: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { Review } from "@pisos-valencia/contracts";
+
+// La forma pública de la opinión (con authorName — el displayName del autor,
+// nunca su email) es un contrato compartido; aquí solo queda el mapeo de fila.
+export type { Review } from "@pisos-valencia/contracts";
 
 export interface ReviewRow {
   id: number;

@@ -1,5 +1,5 @@
 import { NotFoundError } from "../errors/AppError.js";
-import type { ListingResponse } from "@pisos-valencia/contracts";
+import type { ListingResponse, ListingSearchFilters } from "@pisos-valencia/contracts";
 import type { ListingRecord } from "../models/listing.js";
 import {
   listingRepository,
@@ -32,13 +32,20 @@ function getOwnedListing(id: number, userId: number): ListingRecord {
   return listing;
 }
 
+// El flag `mine` de la API se traduce aquí al ownerId de la sesión: el
+// repositorio solo entiende de columnas, no de usuarios autenticados.
+function toRepoFilters(filters: ListingSearchFilters, userId: number): ListingFilters {
+  const { mine, ...rest } = filters;
+  return mine ? { ...rest, ownerId: userId } : rest;
+}
+
 export const listingService = {
-  searchListings(filters: ListingFilters = {}): ListingResponse[] {
-    return listingRepository.search(filters).map(toResponse);
+  searchListings(filters: ListingSearchFilters, userId: number): ListingResponse[] {
+    return listingRepository.search(toRepoFilters(filters, userId)).map(toResponse);
   },
 
-  countListings(filters: ListingFilters = {}): number {
-    return listingRepository.count(filters);
+  countListings(filters: ListingSearchFilters, userId: number): number {
+    return listingRepository.count(toRepoFilters(filters, userId));
   },
 
   getListing(id: number): ListingResponse {

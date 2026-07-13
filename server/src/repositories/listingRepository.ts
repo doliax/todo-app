@@ -32,7 +32,11 @@ export interface UpdateListingInput {
   floor?: number | null;
 }
 
-export type ListingFilters = ListingSearchFilters;
+/**
+ * Filtros a nivel de SQL: el flag `mine` de la API ya llega aquí resuelto por
+ * el servicio a un `ownerId` concreto (la capa de datos no conoce la sesión).
+ */
+export type ListingFilters = Omit<ListingSearchFilters, "mine"> & { ownerId?: number };
 
 // Los nombres de columna nunca salen de esta tabla: el input del usuario solo
 // viaja como parámetro preparado, jamás interpolado en el SQL.
@@ -83,6 +87,10 @@ function whereFor(filters: ListingFilters): { clauses: string[]; params: (string
   if (filters.q) {
     clauses.push("listings.title LIKE ?");
     params.push(`%${filters.q}%`);
+  }
+  if (filters.ownerId !== undefined) {
+    clauses.push("listings.user_id = ?");
+    params.push(filters.ownerId);
   }
 
   return { clauses, params };

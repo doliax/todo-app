@@ -2,10 +2,12 @@ import { h } from "preact";
 import { useState } from "preact/hooks";
 import htm from "htm";
 import { ApiError } from "../api";
+import { formatShortDate } from "../format";
 import { addReview, deleteReview, myReview, reviews, updateReview } from "../state/reviews";
 import { refreshZoneData } from "../state/zones";
 import { showToast } from "../toast";
 import type { Review } from "../types";
+import { RatingSelect } from "./RatingSelect";
 import { RatingStars } from "./RatingStars";
 
 const html = htm.bind(h);
@@ -44,17 +46,7 @@ function ReviewItem({ review }: { review: Review }) {
   if (editing) {
     return html`<li class="review">
       <form class="review-form" aria-label="Editar mi opinión" onSubmit=${save}>
-        <select
-          aria-label="Nueva valoración"
-          value=${rating}
-          onChange=${(e: Event) => setRating((e.target as HTMLSelectElement).value)}
-        >
-          <option value="5">★★★★★</option>
-          <option value="4">★★★★☆</option>
-          <option value="3">★★★☆☆</option>
-          <option value="2">★★☆☆☆</option>
-          <option value="1">★☆☆☆☆</option>
-        </select>
+        <${RatingSelect} label="Nueva valoración" value=${rating} onChange=${setRating} />
         <input
           required
           maxlength="1000"
@@ -73,7 +65,7 @@ function ReviewItem({ review }: { review: Review }) {
       <div class="review-header">
         <${RatingStars} rating=${review.rating} />
         <span class="review-author">${review.authorName}</span>
-        <span class="review-date">${review.createdAt.slice(0, 10)}</span>
+        <span class="review-date">${formatShortDate(review.createdAt)}</span>
         ${own
           ? html`<button type="button" class="edit" aria-label="Editar mi opinión" onClick=${() => setEditing(true)}>
                 Editar
@@ -110,18 +102,7 @@ function ReviewForm({ zoneId }: { zoneId: number }) {
 
   return html`
     <form class="review-form" aria-label="Opinar sobre la zona" onSubmit=${handleSubmit}>
-      <select
-        id="review-rating"
-        aria-label="Valoración"
-        value=${rating}
-        onChange=${(e: Event) => setRating((e.target as HTMLSelectElement).value)}
-      >
-        <option value="5">★★★★★</option>
-        <option value="4">★★★★☆</option>
-        <option value="3">★★★☆☆</option>
-        <option value="2">★★☆☆☆</option>
-        <option value="1">★☆☆☆☆</option>
-      </select>
+      <${RatingSelect} id="review-rating" label="Valoración" value=${rating} onChange=${setRating} />
       <input
         id="review-comment"
         required

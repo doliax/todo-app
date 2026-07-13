@@ -10,3 +10,24 @@ export function formatPrice(price: number, operation: "venta" | "alquiler"): str
 export function formatPricePerM2(value: number): string {
   return `${eurosDecimal.format(value)} €/m²`;
 }
+
+const longDate = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const shortDate = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+/** "9 de julio de 2026" — para fichas de detalle. */
+export function formatLongDate(iso: string): string {
+  return longDate.format(new Date(iso));
+}
+
+/** "9 jul 2026" — para cabeceras compactas (opiniones). */
+export function formatShortDate(iso: string): string {
+  return shortDate.format(new Date(iso));
+}

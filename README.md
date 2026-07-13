@@ -12,7 +12,7 @@ Buscador de pisos por zonas (barrios) de València. Eliges una zona y la app te 
 - Los usuarios registrados **publican anuncios** (venta o alquiler) con precio, superficie, habitaciones, baños y planta.
 - Cada anuncio recibe un **veredicto de precio automático** al compararlo con la referencia de su zona: *por debajo*, *en línea*, *por encima* o *muy por encima* del mercado, con la desviación porcentual exacta (umbrales ±10 % y +25 %).
 - Cada zona muestra además el **precio medio real** de sus anuncios y las **opiniones** de los usuarios (1–5 estrellas, una por persona y zona).
-- Búsqueda con filtros (zona, operación, precio, habitaciones, texto) y ordenación por fecha, precio, €/m² o superficie.
+- Búsqueda con filtros (zona, operación, precio, habitaciones, texto, «mis anuncios»), ordenación por fecha, precio, €/m² o superficie, y paginación.
 
 ## Stack
 

@@ -10,6 +10,7 @@ import {
   maxPriceFilter,
   minPriceFilter,
   minRoomsFilter,
+  onlyMineFilter,
   operationFilter,
   removeListing,
   searchQuery,
@@ -42,6 +43,7 @@ describe("state/listings", () => {
     maxPriceFilter.value = "";
     minRoomsFilter.value = "";
     searchQuery.value = "";
+    onlyMineFilter.value = false;
     sortBy.value = "createdAt";
     sortOrder.value = "desc";
   });
@@ -89,6 +91,23 @@ describe("state/listings", () => {
         minRooms: 2,
         q: "balcón",
       }),
+      expect.any(AbortSignal),
+    );
+  });
+
+  it("envía mine=true solo cuando el filtro 'Mis anuncios' está activo", async () => {
+    vi.mocked(api.listings.search).mockResolvedValue({ items: [], total: 0 });
+
+    await loadListings();
+    expect(api.listings.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mine: undefined }),
+      expect.any(AbortSignal),
+    );
+
+    onlyMineFilter.value = true;
+    await loadListings();
+    expect(api.listings.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mine: true }),
       expect.any(AbortSignal),
     );
   });

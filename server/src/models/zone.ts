@@ -1,3 +1,11 @@
+import type { Zone as ZoneSummaryContract } from "@pisos-valencia/contracts";
+
+// Las formas públicas (resumen con agregados y detalle con mercado) son
+// contratos compartidos con el cliente; aquí viven solo el dominio interno
+// (la zona sin agregados) y el mapeo fila ↔ dominio.
+export type { OperationStats, ZoneDetail } from "@pisos-valencia/contracts";
+export type { Zone as ZoneSummary } from "@pisos-valencia/contracts";
+
 export interface Zone {
   id: number;
   slug: string;
@@ -8,26 +16,6 @@ export interface Zone {
   rentRefPriceM2: number;
   createdAt: string;
   updatedAt: string;
-}
-
-/** Zona con los agregados que acompañan a cada elemento del listado. */
-export interface ZoneSummary extends Zone {
-  listingCount: number;
-  reviewCount: number;
-  avgRating: number | null;
-}
-
-export interface OperationStats {
-  count: number;
-  avgPricePerM2: number;
-}
-
-/** Detalle de zona: añade el precio medio real de los anuncios publicados. */
-export interface ZoneDetail extends ZoneSummary {
-  market: {
-    venta: OperationStats | null;
-    alquiler: OperationStats | null;
-  };
 }
 
 export interface ZoneRow {
@@ -62,7 +50,7 @@ export function rowToZone(row: ZoneRow): Zone {
   };
 }
 
-export function rowToZoneSummary(row: ZoneSummaryRow): ZoneSummary {
+export function rowToZoneSummary(row: ZoneSummaryRow): ZoneSummaryContract {
   return {
     ...rowToZone(row),
     listingCount: row.listing_count,
